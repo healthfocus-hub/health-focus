@@ -1,0 +1,238 @@
+import { NextResponse } from "next/server";
+import { supabaseAdmin } from "@/lib/supabase-admin";
+
+type Context = {
+  params: Promise<{ id: string }>;
+};
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function response(data: unknown, status = 200) {
+  return NextResponse.json(data, {
+    status,
+    headers: { "Cache-Control": "no-store" },
+  });
+}
+
+async function getPublishedVideo(id: string) {
+  return supabaseAdmin
+    .from("videos")
+    .select("id")
+    .eq("id", id)
+    .eq("status", "published")
+    .maybeSingle();
+}
+
+export async function GET(_request: Request, context: Context) {
+  try {
+    const { id } = await context.params;
+
+    if (!UUID_REGEX.test(id)) {
+      return response({ error: "Invalid video ID." }, 400);
+    }
+
+    const { data: video, error: videoError } =
+      await getPublishedVideo(id);
+
+    if (videoError || !video) {
+      return response({ error: "Video not found." }, 404);
+    }
+
+    const [likes, views, comments] = await Promise.all([
+      supabaseAdmin
+        .from("video_likes")
+        .select("id", { count: "exact", head: true })
+        .eq("video_id", id),
+
+      supabaseAdmin
+        .from("video_views")
+        .select("id", { count: "exact", head: true })
+        .eq("video_id", id),
+
+      supabaseAdmin
+        .from("video_comments")
+        .select("id, display_name, comment, created_at")
+        .eq("video_id", id)
+        .order("created_at", { ascending: false })
+        .limit(50),
+    ]);
+
+    if (likes.error || views.error || comments.error) {
+      return response({ error: "Unable to load engagement." }, 500);
+    }
+
+    return response({
+      likes: likes.count ?? 0,
+      views: views.count ?? 0,
+      comments: comments.data ?? [],
+    });
+  } catch {
+    return response({ error: "Unable to load engagement." }, 500);
+  }
+}
+
+export async function POST(request: Request, context: Context) {
+  try {
+    const { id } = await context.params;
+
+    if (!UUID_REGEX.test(id)) {
+      return response({ error: "Invalid video ID." }, 400);
+    }
+
+    const { data: video, error: videoError } =
+      await getPublishedVideo(id);
+
+    if (videoError || !video) {
+      return response({ error: "Video not found." }, 404);
+    }
+
+    const body = await request.json();
+    const action = body?.action;
+    const visitorId = String(body?.visitor_id ?? "").toLowerCase();
+
+    if (!UUID_REGEX.test(visitorId)) {
+      return response({ error: "Invalid visitor ID." }, 400);
+    }
+
+    if (action === "like") {
+      const liked = body?.liked === true;
+
+      if (liked) {
+        const { error } = await supabaseAdmin
+          .from("video_likes")
+          .upsert(
+            { video_id: id, visitor_id: visitorId },
+            {
+              onConflict: "video_id,visitor_id",
+              ignoreDuplicates: true,
+            }
+          );
+
+        if (error) {
+          return response({ error: "Unable to like video." }, 500);
+        }
+      } else {
+        const { error } = await supabaseAdmin
+          .from("video_likes")
+          .delete()
+          .eq("video_id", id)
+          .eq("visitor_id", visitorId);
+
+        if (error) {
+          return response({ error: "Unable to remove like." }, 500);
+        }
+      }
+
+      const { count, error } = await supabaseAdmin
+        .from("video_likes")
+        .select("id", { count: "exact", head: true })
+        .eq("video_id", id);
+
+      if (error) {
+        return response({ error: "Unable to retrieve likes." }, 500);
+      }
+
+      return response({ liked, likes: count ?? 0 });
+    }
+
+    if (action === "view") {
+      const { error } = await supabaseAdmin
+        .from("video_views")
+        .upsert(
+          { video_id: id, visitor_id: visitorId },
+          {
+            onConflict: "video_id,visitor_id",
+            ignoreDuplicates: true,
+          }
+        );
+
+      if (error) {
+        return response({ error: "Unable to record view." }, 500);
+      }
+
+      const { count } = await supabaseAdmin
+        .from("video_views")
+        .select("id", { count: "exact", head: true })
+        .eq("video_id", id);
+
+      return response({ views: count ?? 0 });
+    }
+
+    if (action === "comment") {
+      const displayName = String(body?.display_name ?? "").trim();
+      const comment = String(body?.comment ?? "").trim();
+
+      if (displayName.length < 2 || displayName.length > 30) {
+        return response(
+          { error: "Name must be between 2 and 30 characters." },
+          400
+        );
+      }
+
+      if (comment.length < 1 || comment.length > 500) {
+        return response(
+          { error: "Comment must be between 1 and 500 characters." },
+          400
+        );
+      }
+
+      // Basic per-visitor submission limits.
+      const since = new Date(Date.now() - 30_000).toISOString();
+      const dayAgo = new Date(Date.now() - 86_400_000).toISOString();
+
+      const [recent, daily] = await Promise.all([
+        supabaseAdmin
+          .from("video_comments")
+          .select("id", { count: "exact", head: true })
+          .eq("visitor_id", visitorId)
+          .gte("created_at", since),
+
+        supabaseAdmin
+          .from("video_comments")
+          .select("id", { count: "exact", head: true })
+          .eq("visitor_id", visitorId)
+          .gte("created_at", dayAgo),
+      ]);
+
+      if (recent.error || daily.error) {
+        return response({ error: "Unable to verify comment limits." }, 500);
+      }
+
+      if ((recent.count ?? 0) >= 1) {
+        return response(
+          { error: "Please wait 30 seconds before commenting again." },
+          429
+        );
+      }
+
+      if ((daily.count ?? 0) >= 20) {
+        return response(
+          { error: "You have reached the daily comment limit." },
+          429
+        );
+      }
+
+      const { data, error } = await supabaseAdmin
+        .from("video_comments")
+        .insert({
+          video_id: id,
+          visitor_id: visitorId,
+          display_name: displayName,
+          comment,
+        })
+        .select("id, display_name, comment, created_at")
+        .single();
+
+      if (error || !data) {
+        return response({ error: "Unable to submit comment." }, 500);
+      }
+
+      return response({ comment: data }, 201);
+    }
+
+    return response({ error: "Unsupported engagement action." }, 400);
+  } catch {
+    return response({ error: "Unable to process request." }, 500);
+  }
+}

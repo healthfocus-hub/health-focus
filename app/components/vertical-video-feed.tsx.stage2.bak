@@ -1,0 +1,364 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import CategoryMenu from "@/app/components/category-menu";
+import ProductSearch from "@/app/components/product-search";
+
+type Category = {
+  id: string;
+  name: string;
+  slug: string;
+};
+
+type Product = {
+  id: string;
+  name: string;
+  slug: string;
+  price: number;
+  currency: string;
+  image_path: string | null;
+};
+
+type Video = {
+  id: string;
+  title: string;
+  description: string | null;
+  captions: string | null;
+  destination_type: string | null;
+  destination_value: string | null;
+};
+
+type Props = {
+  videos: Video[];
+  categories: Category[];
+  products: Product[];
+};
+
+function VideoCard({
+  video,
+  active,
+  product,
+  categories,
+  products,
+}: {
+  video: Video;
+  active: boolean;
+  product?: Product;
+  categories: Category[];
+  products: Product[];
+}) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [videoUrl, setVideoUrl] = useState("");
+  const [muted, setMuted] = useState(true);
+  const [playing, setPlaying] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    if (!active) {
+      videoRef.current?.pause();
+      setPlaying(false);
+      return;
+    }
+
+    let cancelled = false;
+
+    async function loadVideo() {
+      setLoading(true);
+      setError(false);
+
+      try {
+        const response = await fetch(
+          `/api/videos/${video.id}/playback`,
+          { cache: "no-store" }
+        );
+
+        if (!response.ok) throw new Error("Playback unavailable");
+
+        const data = await response.json();
+
+        if (!cancelled) setVideoUrl(data.url);
+      } catch {
+        if (!cancelled) setError(true);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    loadVideo();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [active, video.id]);
+
+  useEffect(() => {
+    const element = videoRef.current;
+    if (!element || !videoUrl) return;
+
+    if (active) {
+      element.muted = muted;
+      element.play()
+        .then(() => setPlaying(true))
+        .catch(() => setPlaying(false));
+    } else {
+      element.pause();
+      setPlaying(false);
+    }
+  }, [active, videoUrl, muted]);
+
+  function togglePlayback() {
+    const element = videoRef.current;
+    if (!element) return;
+
+    if (element.paused) {
+      element.play()
+        .then(() => setPlaying(true))
+        .catch(() => setPlaying(false));
+    } else {
+      element.pause();
+      setPlaying(false);
+    }
+  }
+
+  const destination =
+    video.destination_type === "product"
+      ? `/products/${video.destination_value}`
+      : video.destination_type === "category"
+        ? `/shop/${video.destination_value}`
+        : video.destination_type === "url"
+          ? video.destination_value || "/shop"
+          : "/shop";
+
+  const external = video.destination_type === "url";
+
+  const actionLabel =
+    video.destination_type === "product"
+      ? "View Product"
+      : video.destination_type === "category"
+        ? "Explore Category"
+        : video.destination_type === "url"
+          ? "Learn More"
+          : "Explore Shop";
+
+  return (
+    <article
+      data-video-id={video.id}
+      className="relative mx-auto h-[100dvh] w-screen shrink-0 snap-start overflow-hidden bg-black md:h-[min(78svh,760px)] md:w-full md:max-w-[430px] md:aspect-[9/16] md:rounded-2xl md:shadow-xl"
+    >
+      {videoUrl && (
+        <video
+          ref={videoRef}
+          src={videoUrl}
+          className="absolute inset-0 h-full w-full object-cover"
+          playsInline
+          loop
+          muted={muted}
+          preload="none"
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          onError={() => setError(true)}
+        />
+      )}
+
+      {!videoUrl && (
+        <div className="absolute inset-0 flex items-center justify-center bg-neutral-900 text-center text-white">
+          <p className="text-sm">
+            {loading
+              ? "Loading video..."
+              : error
+                ? "Video unavailable"
+                : "Preparing video..."}
+          </p>
+        </div>
+      )}
+
+      <button
+        type="button"
+        onClick={togglePlayback}
+        aria-label={playing ? "Pause video" : "Play video"}
+        className="absolute inset-0 z-10 flex items-center justify-center"
+      >
+        {!playing && videoUrl && (
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-black/50 text-2xl text-white backdrop-blur-sm">
+            ▶
+          </span>
+        )}
+      </button>
+
+      <div className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-black/85 via-transparent to-black/35" />
+
+      {/* Mobile navigation over the video */}
+      <div className="absolute left-3 right-3 top-3 z-30 flex items-center gap-2 md:hidden">
+        <div className="shrink-0 rounded-xl bg-white/90 shadow-md">
+          <CategoryMenu categories={categories} />
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <ProductSearch products={products} />
+        </div>
+
+        <Link
+          href="/cart"
+          aria-label="Shopping cart"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-lg shadow-md"
+        >
+          🛒
+        </Link>
+      </div>
+
+      {/* Video information and shopping action */}
+      <div className="absolute bottom-0 left-0 z-30 w-full p-4 pb-24 text-white md:pb-5">
+        <div className="max-w-[85%] md:max-w-[78%]">
+          <h3 className="text-lg font-bold leading-tight">
+            {video.title}
+          </h3>
+
+          {video.description && (
+            <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-white/90">
+              {video.description}
+            </p>
+          )}
+
+          {video.captions && (
+            <p className="mt-2 line-clamp-2 text-xs font-medium text-white">
+              {video.captions}
+            </p>
+          )}
+
+          {/* Desktop product card */}
+          {product && (
+            <div className="mt-3 hidden w-full max-w-[300px] items-center gap-3 rounded-xl bg-white/95 p-3 text-[#111111] shadow-lg md:flex">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#F7F4EC]">
+                {product.image_path ? (
+                  <img
+                    src={product.image_path}
+                    alt={product.name}
+                    className="h-full w-full object-contain"
+                  />
+                ) : null}
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-bold">
+                  {product.name}
+                </p>
+                <p className="mt-1 text-xs font-semibold text-[#168F8B]">
+                  {product.currency} {Number(product.price).toFixed(2)}
+                </p>
+              </div>
+            </div>
+          )}
+
+          <Link
+            href={destination}
+            target={external ? "_blank" : undefined}
+            rel={external ? "noreferrer" : undefined}
+            className="mt-3 inline-flex rounded-full bg-[#25BDB8] px-5 py-3 text-xs font-bold text-black shadow-lg transition hover:bg-[#25F4EE]"
+          >
+            {actionLabel}
+          </Link>
+        </div>
+      </div>
+
+      {/* Sound control */}
+      <button
+        type="button"
+        onClick={() => setMuted((value) => !value)}
+        aria-label={muted ? "Unmute video" : "Mute video"}
+        className="absolute bottom-5 right-4 z-40 rounded-full bg-black/60 px-3 py-2 text-sm text-white backdrop-blur-md md:bottom-4"
+      >
+        {muted ? "Unmute" : "Mute"}
+      </button>
+    </article>
+  );
+}
+
+export default function VerticalVideoFeed({
+  videos,
+  categories,
+  products,
+}: Props) {
+  const [activeId, setActiveId] = useState<string | null>(
+    videos[0]?.id ?? null
+  );
+
+  useEffect(() => {
+    if (!videos.length) return;
+
+    const elements = document.querySelectorAll("[data-video-id]");
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort(
+            (a, b) => b.intersectionRatio - a.intersectionRatio
+          )[0];
+
+        if (visible) {
+          setActiveId(
+            visible.target.getAttribute("data-video-id")
+          );
+        }
+      },
+      { threshold: [0.5, 0.7, 0.9] }
+    );
+
+    elements.forEach((element) => observer.observe(element));
+
+    return () => observer.disconnect();
+  }, [videos]);
+
+  if (!videos.length) {
+    return (
+      <section className="fixed inset-0 z-40 flex items-center justify-center bg-[#111111] p-6 text-center text-white md:relative md:inset-auto md:z-auto md:bg-transparent md:text-[#111111]">
+        <div className="rounded-2xl bg-white p-8 text-[#111111]">
+          <h3 className="text-lg font-bold">Health Focus Videos</h3>
+          <p className="mt-2 text-sm text-gray-500">
+            New videos will appear here soon.
+          </p>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="fixed inset-0 z-40 h-[100dvh] w-screen overflow-hidden bg-black md:relative md:inset-auto md:z-auto md:h-auto md:w-full md:overflow-visible md:bg-transparent md:px-3 md:py-6">
+      <div className="hidden pb-5 text-center md:block">
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#25BDB8]">
+          Discover Health Focus
+        </p>
+        <h2 className="mt-2 text-2xl font-bold text-[#111111]">
+          Watch. Discover. Shop.
+        </h2>
+        <p className="mt-1 text-sm text-gray-500">
+          Scroll to explore more videos.
+        </p>
+      </div>
+
+      <div className="h-full w-full snap-y snap-mandatory overflow-y-auto overscroll-contain md:mx-auto md:flex md:max-h-[82svh] md:w-full md:max-w-[430px] md:flex-col md:gap-6 md:overflow-y-auto md:pb-6">
+        {videos.map((video) => {
+          const product =
+            video.destination_type === "product"
+              ? products.find(
+                  (item) => item.slug === video.destination_value
+                )
+              : undefined;
+
+          return (
+            <VideoCard
+              key={video.id}
+              video={video}
+              active={activeId === video.id}
+              product={product}
+              categories={categories}
+              products={products}
+            />
+          );
+        })}
+      </div>
+    </section>
+  );
+}

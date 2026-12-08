@@ -1,0 +1,162 @@
+
+"use client";
+
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+type Category = {
+  id: string;
+  name: string;
+  slug: string;
+};
+
+function CategoryPanel({
+  categories,
+  onNavigate,
+  transparent = false,
+}: {
+  categories: Category[];
+  onNavigate?: () => void;
+  transparent?: boolean;
+}) {
+  const pathname = usePathname();
+
+  return (
+    <div
+      className={`w-full text-[#111111] ${
+        transparent ? "bg-white/75 backdrop-blur-sm" : "bg-white"
+      }`}
+    >
+      <div className="border-b border-gray-200 px-3 py-4 sm:px-5 sm:py-5">
+        <h2 className="text-sm font-black leading-tight sm:text-lg">
+          Health Focus
+          <span className="text-[#25BDB8]"> Collections</span>
+        </h2>
+        <div className="mt-3 h-1 w-10 rounded-full bg-[#25BDB8]" />
+      </div>
+
+      <nav className="w-full">
+        {categories.map((category) => {
+          const active = pathname === `/shop/${category.slug}`;
+
+          return (
+            <Link
+              key={category.id}
+              href={`/shop/${category.slug}`}
+              onClick={onNavigate}
+              className={`flex min-h-[48px] items-center border-b border-gray-200 px-3 py-3 text-[11px] font-bold leading-snug transition sm:px-5 sm:text-sm ${
+                active
+                  ? "border-l-4 border-l-[#25BDB8] bg-[#E9FAF8] text-[#168F8B]"
+                  : "text-[#222222] hover:bg-[#E9FAF8]"
+              }`}
+            >
+              <span className="min-w-0 break-words">
+                {category.name}
+              </span>
+            </Link>
+          );
+        })}
+
+        {categories.length === 0 && (
+          <p className="px-3 py-5 text-xs text-gray-500 sm:px-5">
+            No collections available.
+          </p>
+        )}
+      </nav>
+    </div>
+  );
+}
+
+export function CategorySidebar({
+  categories,
+}: {
+  categories: Category[];
+}) {
+  return (
+    <aside className="hidden w-[20%] shrink-0 self-start border-r border-gray-200 bg-white md:block">
+      <CategoryPanel categories={categories} />
+    </aside>
+  );
+}
+
+export default function CategoryMenu({
+  categories,
+}: {
+  categories: Category[];
+}) {
+  const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+
+    document.addEventListener("keydown", handleEscape);
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.removeEventListener("keydown", handleEscape);
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label="Open collections"
+        aria-expanded={open}
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-2xl text-[#111111] transition hover:bg-[#E9FAF8] md:hidden"
+      >
+        ☰
+      </button>
+
+      {mounted &&
+        createPortal(
+          <>
+            {/* Mobile navigation */}
+            {open && (
+              <div className="fixed inset-0 z-[99999] md:hidden">
+                <button
+                  type="button"
+                  aria-label="Close collections"
+                  onClick={() => setOpen(false)}
+                  className="absolute inset-0 bg-black/55"
+                />
+
+                <aside className="absolute left-0 top-0 h-auto max-h-screen w-[48vw] overflow-y-auto shadow-2xl">
+                  <div className="flex h-12 items-center justify-end border-b border-gray-200 bg-white/75 px-1 backdrop-blur-sm">
+                    <button
+                      type="button"
+                      onClick={() => setOpen(false)}
+                      aria-label="Close menu"
+                      className="flex h-10 w-10 items-center justify-center text-2xl text-[#25BDB8]"
+                    >
+                      ×
+                    </button>
+                  </div>
+
+                  <CategoryPanel
+                    categories={categories}
+                    onNavigate={() => setOpen(false)}
+                    transparent
+                  />
+                </aside>
+              </div>
+            )}
+          </>,
+          document.body
+        )}
+    </>
+  );
+}

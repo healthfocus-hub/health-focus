@@ -1,0 +1,118 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+
+type Product = {
+  id: string;
+  name: string;
+  slug: string;
+  price: number;
+  currency: string;
+  image_path: string | null;
+};
+
+export default function ProductSearch({
+  products,
+}: {
+  products: Product[];
+}) {
+  const [query, setQuery] = useState("");
+
+  const results = useMemo(() => {
+    const search = query.trim().toLowerCase();
+
+    if (!search) return [];
+
+    return products
+      .filter((product) =>
+        product.name.toLowerCase().includes(search)
+      )
+      .slice(0, 8);
+  }, [products, query]);
+
+  return (
+    <div className="relative z-30 w-full">
+      <div className="flex h-[68px] w-full items-center gap-3 rounded-full border border-white/60 bg-transparent px-6 shadow-none transition focus-within:border-white/90 sm:h-auto sm:gap-3 sm:rounded-2xl sm:border-gray-200 sm:bg-white sm:px-4 sm:py-3 sm:shadow-sm sm:focus-within:border-[#25BDB8] sm:focus-within:ring-2 sm:focus-within:ring-[#25BDB8]/15">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="25"
+          height="25"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="h-7 w-7 shrink-0 text-white/80 sm:h-[21px] sm:w-[21px] sm:text-gray-400"
+        >
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.35-4.35" />
+        </svg>
+
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search health products..."
+          aria-label="Search health products"
+          className="h-full min-w-0 w-full bg-transparent text-base text-white outline-none placeholder:text-white/75 sm:text-sm sm:text-gray-900 sm:placeholder:text-gray-400"
+        />
+
+        {query && (
+          <button
+            type="button"
+            onClick={() => setQuery("")}
+            className="shrink-0 text-xs text-white/80 hover:text-white sm:text-sm sm:text-gray-500 sm:hover:text-gray-900"
+            aria-label="Clear search"
+          >
+            Clear
+          </button>
+        )}
+      </div>
+
+      {query.trim() && (
+        <div className="absolute left-0 right-0 top-full mt-2 max-h-80 overflow-y-auto rounded-xl border border-gray-100 bg-white p-1.5 shadow-xl sm:max-h-96 sm:rounded-2xl sm:p-2">
+          {results.length > 0 ? (
+            results.map((product) => (
+              <Link
+                key={product.id}
+                href={`/products/${product.slug}`}
+                onClick={() => setQuery("")}
+                className="flex items-center gap-3 rounded-lg p-2.5 transition hover:bg-[#E9FAF8] sm:rounded-xl sm:p-3"
+              >
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-gray-100 sm:h-14 sm:w-14 sm:rounded-xl">
+                  {product.image_path ? (
+                    <img
+                      src={product.image_path}
+                      alt={product.name}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-xl">🌿</span>
+                  )}
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-gray-900">
+                    {product.name}
+                  </p>
+                  <p className="mt-1 text-xs font-medium text-[#168F8B] sm:text-sm">
+                    {product.currency}{" "}
+                    {Number(product.price).toFixed(2)}
+                  </p>
+                </div>
+
+                <span className="text-gray-400">→</span>
+              </Link>
+            ))
+          ) : (
+            <p className="px-4 py-5 text-center text-sm text-gray-500">
+              No matching products found.
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
