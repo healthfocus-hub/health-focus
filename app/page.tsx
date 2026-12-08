@@ -315,7 +315,7 @@ export default async function Home() {
               showVideoFeed ? "hidden md:block" : ""
             }`}
           >
-            <ProductSearch products={allProducts} />
+            <ProductSearch products={allProducts} variant="home" />
           </section>
 
           {/* Vertical video feed */}

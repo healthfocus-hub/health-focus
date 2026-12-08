@@ -12,12 +12,19 @@ type Product = {
   image_path: string | null;
 };
 
+type ProductSearchProps = {
+  products: Product[];
+  variant?: "home" | "shop" | "video";
+};
+
 export default function ProductSearch({
   products,
-}: {
-  products: Product[];
-}) {
+  variant = "video",
+}: ProductSearchProps) {
   const [query, setQuery] = useState("");
+
+  const isSolid = variant === "shop";
+  const isHome = variant === "home";
 
   const results = useMemo(() => {
     const search = query.trim().toLowerCase();
@@ -33,7 +40,15 @@ export default function ProductSearch({
 
   return (
     <div className="relative z-30 w-full">
-      <div className="flex h-[68px] w-full items-center gap-3 rounded-full border border-white/60 bg-transparent px-6 shadow-none transition focus-within:border-white/90 sm:h-auto sm:gap-3 sm:rounded-2xl sm:border-gray-200 sm:bg-white sm:px-4 sm:py-3 sm:shadow-sm sm:focus-within:border-[#25BDB8] sm:focus-within:ring-2 sm:focus-within:ring-[#25BDB8]/15">
+      <div
+        className={`flex h-10 w-full items-center gap-2 rounded-full px-4 transition sm:h-auto sm:gap-3 sm:rounded-2xl sm:px-4 sm:py-3 ${
+          isSolid
+            ? "border border-[#25BDB8] bg-white shadow-sm focus-within:border-[#159B96] focus-within:ring-2 focus-within:ring-[#25BDB8]/20"
+            : isHome
+              ? "border border-[#25BDB8]/70 bg-white/90 shadow-sm focus-within:border-[#159B96] focus-within:ring-2 focus-within:ring-[#25BDB8]/15"
+            : "border border-white/60 bg-transparent shadow-none focus-within:border-white/90 sm:border-gray-200 sm:bg-white sm:shadow-sm sm:focus-within:border-[#25BDB8] sm:focus-within:ring-2 sm:focus-within:ring-[#25BDB8]/15"
+        }`}
+      >
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width="25"
@@ -44,7 +59,11 @@ export default function ProductSearch({
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="h-7 w-7 shrink-0 text-white/80 sm:h-[21px] sm:w-[21px] sm:text-gray-400"
+          className={`h-5 w-5 shrink-0 sm:h-[21px] sm:w-[21px] ${
+            (isSolid || isHome)
+              ? "text-[#159B96]"
+              : "text-white/80 sm:text-gray-400"
+          }`}
         >
           <circle cx="11" cy="11" r="8" />
           <path d="m21 21-4.35-4.35" />
@@ -56,14 +75,22 @@ export default function ProductSearch({
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search health products..."
           aria-label="Search health products"
-          className="h-full min-w-0 w-full bg-transparent text-base text-white outline-none placeholder:text-white/75 sm:text-sm sm:text-gray-900 sm:placeholder:text-gray-400"
+          className={`h-full min-w-0 w-full bg-transparent text-sm outline-none sm:text-sm ${
+            (isSolid || isHome)
+              ? "text-gray-900 placeholder:text-gray-500"
+              : "text-white placeholder:text-white/75 sm:text-gray-900 sm:placeholder:text-gray-400"
+          }`}
         />
 
         {query && (
           <button
             type="button"
             onClick={() => setQuery("")}
-            className="shrink-0 text-xs text-white/80 hover:text-white sm:text-sm sm:text-gray-500 sm:hover:text-gray-900"
+            className={`shrink-0 text-xs sm:text-sm ${
+              (isSolid || isHome)
+                ? "text-gray-600 hover:text-gray-900"
+                : "text-white/80 hover:text-white sm:text-gray-500 sm:hover:text-gray-900"
+            }`}
             aria-label="Clear search"
           >
             Clear

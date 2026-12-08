@@ -311,14 +311,14 @@ export default function AdminNotificationCenter() {
             }}
             aria-label={`Notifications, ${unreadCount} unread`}
             aria-expanded={open}
-            className="relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-[#111111] shadow-sm transition hover:border-[#25BDB8] hover:text-[#159F9A]"
+            className="relative flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white text-[#111111] shadow-sm transition hover:border-[#25BDB8] hover:text-[#159F9A] sm:h-11 sm:w-11"
           >
             <svg
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
               strokeWidth="1.8"
-              className="h-5 w-5"
+              className="h-4 w-4 sm:h-5 sm:w-5"
               aria-hidden="true"
             >
               <path
@@ -329,7 +329,7 @@ export default function AdminNotificationCenter() {
             </svg>
 
             {unreadCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-[#25BDB8] px-1 text-[10px] font-bold text-[#111111]">
+              <span className="absolute -right-1 -top-1 flex min-h-4 min-w-4 items-center justify-center rounded-full bg-[#25BDB8] px-1 text-[9px] font-bold text-[#111111] sm:min-h-5 sm:min-w-5 sm:text-[10px]">
                 {unreadCount > 99 ? "99+" : unreadCount}
               </span>
             )}

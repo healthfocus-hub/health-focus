@@ -1038,7 +1038,7 @@ export default function VerticalVideoFeed({
       </div>
 
       {/* Compact search field directly over the video */}
-      <div className="absolute left-3 right-3 top-12 z-50 md:hidden [&_form]:w-full [&_input]:!h-9 [&_input]:!min-h-0 [&_input]:!py-1 [&_input]:!px-4 [&_input]:!text-sm [&_input]:!bg-transparent [&_input]:!text-white [&_input]:!placeholder-white/70 [&_input]:!border-white/70 [&_input]:!rounded-full [&_input]:!shadow-none">
+      <div className="absolute left-4 right-4 top-[60px] z-50 md:hidden">
         <ProductSearch products={products} />
       </div>
 

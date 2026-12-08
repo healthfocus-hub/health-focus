@@ -30,28 +30,28 @@ export default function AdminDashboard() {
       label: "Inventory",
       title: "Inventory Reports",
       description: "Monitor stock levels and review inventory activity.",
-      icon: "07",
+      icon: "04",
     },
     {
       href: "/admin/hero-media",
       label: "Storefront Media",
       title: "Hero Media Manager",
       description: "Upload and manage homepage slider photos and videos.",
-      icon: "04",
+      icon: "05",
     },
     {
       href: "/admin/vertical-videos",
       label: "Promotional Content",
       title: "Vertical Video Manager",
       description: "Upload, organize and publish vertical promotional videos.",
-      icon: "05",
+      icon: "06",
     },
     {
       href: "/admin/homepage-settings",
       label: "Storefront",
       title: "Homepage Settings",
       description: "Choose which sections and content appear on your homepage.",
-      icon: "06",
+      icon: "07",
     },
     {
       href: "/admin/social-media",
@@ -64,34 +64,34 @@ export default function AdminDashboard() {
 
   return (
     <main className="min-h-screen bg-[#F7F4EC] text-[#111111]">
-      <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-10">
-        <header className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mx-auto max-w-7xl px-4 pb-7 pt-4 sm:px-6 sm:py-10">
+        <header className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-5">
           <div>
-            <p className="text-sm font-medium text-gray-500">
+            <p className="pt-1 text-sm font-medium text-gray-500">
               Health Focus
             </p>
-            <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
+            <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:mt-1 sm:text-4xl">
               Admin Dashboard
             </h1>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="absolute right-0 top-0 flex shrink-0 items-center gap-2 sm:static sm:gap-3">
             <Link
               href="/"
-              className="flex-1 rounded-full border border-gray-200 bg-white px-5 py-3 text-center text-sm font-medium transition hover:border-[#25BDB8] hover:text-[#159F9A] sm:flex-none"
+              className="flex shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-gray-200 bg-white px-2.5 py-2 text-[11px] font-medium transition hover:border-[#25BDB8] hover:text-[#159F9A] sm:px-5 sm:py-3 sm:text-sm"
             >
               View Store
             </Link>
 
             <AdminNotificationCenter />
 
-            <div className="flex-1 sm:flex-none">
+            <div className="shrink-0 [&_button]:!h-9 [&_button]:!whitespace-nowrap [&_button]:!px-2.5 [&_button]:!py-2 [&_button]:!text-[11px] sm:[&_button]:!h-auto sm:[&_button]:!px-5 sm:[&_button]:!py-3 sm:[&_button]:!text-sm">
               <LogoutButton />
             </div>
           </div>
         </header>
 
-        <section className="relative mt-8 overflow-hidden rounded-3xl border-l-4 border-[#25BDB8] bg-[#111111] p-6 text-white sm:mt-10 sm:p-10">
+        <section className="relative mt-5 overflow-hidden rounded-3xl border-l-4 border-[#25BDB8] bg-[#111111] p-5 text-white sm:mt-10 sm:p-10">
           <div className="relative z-10 max-w-2xl">
             <p className="text-sm font-medium text-[#25BDB8]">
               Administration
@@ -109,7 +109,7 @@ export default function AdminDashboard() {
           <div className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full border-[24px] border-[#25BDB8]/10" />
         </section>
 
-        <section className="mt-8 grid grid-cols-1 gap-4 sm:mt-10 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+        <section className="mt-5 grid grid-cols-1 gap-4 sm:mt-10 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
           {sections.map((section) => (
             <Link
               key={section.href}
@@ -147,7 +147,7 @@ export default function AdminDashboard() {
           ))}
         </section>
 
-        <footer className="mt-10 border-t border-gray-200 pt-6 sm:mt-12">
+        <footer className="mt-8 border-t border-gray-200 pt-6 sm:mt-12">
           <p className="text-xs text-gray-400">
             Health Focus · Your health. Our focus.
           </p>
