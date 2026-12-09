@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import WhatsAppButton from "@/app/components/whatsapp-button";
 import "./globals.css";
@@ -82,6 +82,10 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#25BDB8",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
