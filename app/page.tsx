@@ -5,6 +5,7 @@ import HeroSlider from "@/app/components/hero-slider";
 import ProductSearch from "@/app/components/product-search";
 import CategoryMenu, { CategorySidebar } from "@/app/components/category-menu";
 import AddToCartButton from "@/app/components/add-to-cart-button";
+import StorefrontCartButton from "@/app/components/storefront-cart-button";
 import VerticalVideoFeed from "@/app/components/vertical-video-feed";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(new RegExp("/+$"), "");
@@ -292,12 +293,7 @@ export default async function Home() {
             </Link>
           </div>
 
-          <Link
-            href="/cart"
-            className="flex items-center gap-1.5 rounded-full border border-gray-200 px-3 py-2 text-xs font-semibold sm:px-4 sm:py-2.5 sm:text-sm"
-          >
-            🛒 Cart
-          </Link>
+          <StorefrontCartButton />
         </div>
       </header>
 
@@ -417,32 +413,32 @@ export default async function Home() {
 
           <div className="flex items-center justify-center gap-2 sm:justify-start">
             {socialSettingsRow?.facebook_enabled && isSafeSocialUrl(socialSettingsRow.facebook_url) && (
-              <a href={socialSettingsRow.facebook_url} target="_blank" rel="noopener noreferrer" title="Facebook" aria-label="Facebook" className="flex h-7 w-7 items-center justify-center rounded-full border border-gray-200 text-sm font-bold text-gray-600">
+              <a href={socialSettingsRow.facebook_url} target="_blank" rel="noopener noreferrer" title="Facebook" aria-label="Facebook" className="flex h-9 w-9 items-center justify-center rounded-full border border-[#25BDB8] bg-white text-[#111111] shadow-sm transition-all duration-200 hover:border-[#25F4EE] hover:bg-[#25F4EE] hover:text-[#111111] hover:shadow-md active:scale-95 text-sm font-bold text-gray-600">
                 f
               </a>
             )}
             {socialSettingsRow?.instagram_enabled && isSafeSocialUrl(socialSettingsRow.instagram_url) && (
-              <a href={socialSettingsRow.instagram_url} target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram" className="flex h-7 w-7 items-center justify-center rounded-full border border-gray-200 text-gray-600">
+              <a href={socialSettingsRow.instagram_url} target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram" className="flex h-9 w-9 items-center justify-center rounded-full border border-[#25BDB8] bg-white text-[#111111] shadow-sm transition-all duration-200 hover:border-[#25F4EE] hover:bg-[#25F4EE] hover:text-[#111111] hover:shadow-md active:scale-95 text-gray-600">
                 ◎
               </a>
             )}
             {socialSettingsRow?.tiktok_enabled && isSafeSocialUrl(socialSettingsRow.tiktok_url) && (
-              <a href={socialSettingsRow.tiktok_url} target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok" className="flex h-7 w-7 items-center justify-center rounded-full border border-gray-200 text-sm font-black text-gray-600">
+              <a href={socialSettingsRow.tiktok_url} target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok" className="flex h-9 w-9 items-center justify-center rounded-full border border-[#25BDB8] bg-white text-[#111111] shadow-sm transition-all duration-200 hover:border-[#25F4EE] hover:bg-[#25F4EE] hover:text-[#111111] hover:shadow-md active:scale-95 text-sm font-black text-gray-600">
                 ♪
               </a>
             )}
             {socialSettingsRow?.youtube_enabled && isSafeSocialUrl(socialSettingsRow.youtube_url) && (
-              <a href={socialSettingsRow.youtube_url} target="_blank" rel="noopener noreferrer" title="YouTube" aria-label="YouTube" className="flex h-7 w-7 items-center justify-center rounded-full border border-gray-200 text-gray-600">
+              <a href={socialSettingsRow.youtube_url} target="_blank" rel="noopener noreferrer" title="YouTube" aria-label="YouTube" className="flex h-9 w-9 items-center justify-center rounded-full border border-[#25BDB8] bg-white text-[#111111] shadow-sm transition-all duration-200 hover:border-[#25F4EE] hover:bg-[#25F4EE] hover:text-[#111111] hover:shadow-md active:scale-95 text-gray-600">
                 ▶
               </a>
             )}
             {socialSettingsRow?.x_enabled && isSafeSocialUrl(socialSettingsRow.x_url) && (
-              <a href={socialSettingsRow.x_url} target="_blank" rel="noopener noreferrer" title="X" aria-label="X" className="flex h-7 w-7 items-center justify-center rounded-full border border-gray-200 text-sm font-bold text-gray-600">
+              <a href={socialSettingsRow.x_url} target="_blank" rel="noopener noreferrer" title="X" aria-label="X" className="flex h-9 w-9 items-center justify-center rounded-full border border-[#25BDB8] bg-white text-[#111111] shadow-sm transition-all duration-200 hover:border-[#25F4EE] hover:bg-[#25F4EE] hover:text-[#111111] hover:shadow-md active:scale-95 text-sm font-bold text-gray-600">
                 𝕏
               </a>
             )}
             {socialSettingsRow?.whatsapp_enabled && isSafeSocialUrl(socialSettingsRow.whatsapp_url) && (
-              <a href={socialSettingsRow.whatsapp_url} target="_blank" rel="noopener noreferrer" title="WhatsApp" aria-label="WhatsApp" className="flex h-7 w-7 items-center justify-center rounded-full border border-gray-200 text-gray-600">
+              <a href={socialSettingsRow.whatsapp_url} target="_blank" rel="noopener noreferrer" title="WhatsApp" aria-label="WhatsApp" className="flex h-9 w-9 items-center justify-center rounded-full border border-[#25BDB8] bg-white text-[#111111] shadow-sm transition-all duration-200 hover:border-[#25F4EE] hover:bg-[#25F4EE] hover:text-[#111111] hover:shadow-md active:scale-95 text-gray-600">
                 ☏
               </a>
             )}

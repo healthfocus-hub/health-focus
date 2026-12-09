@@ -1,3 +1,4 @@
+import StorefrontCartButton from "@/app/components/storefront-cart-button";
 
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -145,12 +146,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
                                                                                                                                                                                       ← Home
                                                                                                                                                                                                   </Link>
 
-                                                                                                                                                                                                              <Link
-                                                                                                                                                                                                                            href="/cart"
-                                                                                                                                                                                                                                          className="rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-semibold transition hover:border-[#25BDB8] hover:bg-[#E9FAF8]"
-                                                                                                                                                                                                                                                      >
-                                                                                                                                                                                                                                                                    🛒 Cart
-                                                                                                                                                                                                                                                                                </Link>
+                                                                                                                                                                                                              <StorefrontCartButton />
                                                                                                                                                                                                                                                                                           </header>
 
                                                                                                                                                                                                                                                                                                     {/* Category Introduction */}

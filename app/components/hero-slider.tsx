@@ -331,18 +331,18 @@ export default function HeroSlider() {
               type="button"
               onClick={previous}
               aria-label="Previous banner"
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 bg-white text-sm text-gray-700 transition hover:border-[#25BDB8] hover:bg-[#E9FAF8]"
+              className="group flex h-10 w-10 items-center justify-center rounded-full border border-[#25BDB8] bg-white text-lg font-bold text-[#111111] shadow-sm transition-all duration-200 hover:border-[#25F4EE] hover:bg-[#25F4EE] hover:shadow-md active:scale-95"
             >
-              ←
+              <span className="transition-transform duration-200 group-hover:-translate-x-0.5">←</span>
             </button>
 
             <button
               type="button"
               onClick={next}
               aria-label="Next banner"
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 bg-white text-sm text-gray-700 transition hover:border-[#25BDB8] hover:bg-[#E9FAF8]"
+              className="group flex h-10 w-10 items-center justify-center rounded-full border border-[#25BDB8] bg-white text-lg font-bold text-[#111111] shadow-sm transition-all duration-200 hover:border-[#25F4EE] hover:bg-[#25F4EE] hover:shadow-md active:scale-95"
             >
-              →
+              <span className="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
             </button>
           </div>
         </div>

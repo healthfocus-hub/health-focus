@@ -11,7 +11,7 @@ function isSafeSocialUrl(value: string | null | undefined): value is string {
 }
 
 const linkClass =
-  "relative z-10 pointer-events-auto flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-gray-300 bg-white text-gray-700 transition hover:border-[#25BDB8] hover:bg-[#E9FAF8] hover:text-[#159B96]";
+  "relative z-10 pointer-events-auto flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#25BDB8] bg-white text-[#111111] shadow-sm transition-all duration-200 hover:border-[#25F4EE] hover:bg-[#25F4EE] hover:text-[#111111] hover:shadow-md active:scale-95";
 
 export default async function SocialLinks() {
   const { data } = await supabaseAdmin
