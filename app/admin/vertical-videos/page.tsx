@@ -538,7 +538,7 @@ export default function VerticalVideoManager() {
       <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-10">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-sm font-medium text-[#159F9A]">
+            <p className="text-sm font-medium text-[#25BDB8]">
               Health Focus · Administration
             </p>
             <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -551,14 +551,55 @@ export default function VerticalVideoManager() {
 
           <a
             href="/admin"
-            className="inline-flex w-fit items-center rounded-full border border-gray-200 bg-white px-5 py-3 text-sm font-medium transition hover:border-[#25BDB8] hover:text-[#159F9A]"
+            className="inline-flex w-fit items-center rounded-full border border-[#25BDB8]/30 bg-white px-5 py-3 text-sm font-semibold text-[#25BDB8] transition hover:border-[#25BDB8] hover:bg-[#25F4EE]/10 hover:text-[#111111]"
           >
             ← Admin Dashboard
           </a>
         </header>
 
+        <section className="mt-7 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+          {[
+            {
+              label: "Total Videos",
+              value: videos.length,
+              accent: "border-l-[#25BDB8]",
+            },
+            {
+              label: "Published",
+              value: videos.filter((video) => video.status === "published").length,
+              accent: "border-l-[#25F4EE]",
+            },
+            {
+              label: "Drafts",
+              value: videos.filter((video) => video.status === "draft").length,
+              accent: "border-l-[#25BDB8]",
+            },
+            {
+              label: "Hidden / Archived",
+              value: videos.filter((video) =>
+                video.status === "hidden" || video.status === "archived"
+              ).length,
+              accent: "border-l-[#25F4EE]",
+            },
+          ].map((item) => (
+            <div
+              key={item.label}
+              className={`min-h-[76px] rounded-2xl border border-gray-100 border-l-4 ${item.accent} bg-[#E9FAF8] px-3 py-3 shadow-sm sm:px-4`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-semibold text-gray-500 sm:text-sm">
+                  {item.label}
+                </p>
+                <p className="text-2xl font-extrabold tabular-nums text-[#111111]">
+                  {item.value.toLocaleString()}
+                </p>
+              </div>
+            </div>
+          ))}
+        </section>
+
         {message && (
-          <div className="mt-6 rounded-xl border border-[#25BDB8]/30 bg-white px-4 py-3 text-sm text-[#159F9A]">
+          <div className="mt-6 rounded-xl border border-[#25BDB8]/30 bg-white px-4 py-3 text-sm text-[#25BDB8]">
             {message}
           </div>
         )}
@@ -572,7 +613,7 @@ export default function VerticalVideoManager() {
         <section className="mt-8 rounded-3xl border border-gray-100 bg-white p-5 shadow-sm sm:p-8">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#159F9A]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#25BDB8]">
                 {editingId ? "Edit video" : "New promotional video"}
               </p>
               <h2 className="mt-1 text-xl font-semibold">
@@ -798,7 +839,7 @@ export default function VerticalVideoManager() {
             <section className="rounded-2xl border border-gray-200 p-4 sm:p-5">
               <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#159F9A]">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#25BDB8]">
                     Video recommendations
                   </p>
                   <h3 className="mt-1 text-lg font-semibold">
@@ -808,7 +849,7 @@ export default function VerticalVideoManager() {
                     Choose products to display beside this video.
                   </p>
                 </div>
-                <span className="w-fit rounded-full bg-[#25BDB8]/15 px-3 py-1 text-xs font-semibold text-[#159F9A]">
+                <span className="w-fit rounded-full bg-[#25BDB8]/15 px-3 py-1 text-xs font-semibold text-[#25BDB8]">
                   {selectedProducts.length} selected
                 </span>
               </div>
@@ -862,7 +903,7 @@ export default function VerticalVideoManager() {
                         </span>
                       </span>
                       {selectedProducts.includes(product.id) && (
-                        <span className="text-xs font-semibold text-[#159F9A]">
+                        <span className="text-xs font-semibold text-[#25BDB8]">
                           Selected
                         </span>
                       )}
@@ -894,7 +935,7 @@ export default function VerticalVideoManager() {
             <section className="rounded-2xl border border-gray-200 p-4 sm:p-5">
               <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#159F9A]">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#25BDB8]">
                     Video navigation
                   </p>
                   <h3 className="mt-1 text-lg font-semibold">
@@ -904,7 +945,7 @@ export default function VerticalVideoManager() {
                     Select and arrange the videos customers can watch next.
                   </p>
                 </div>
-                <span className="w-fit rounded-full bg-[#25BDB8]/15 px-3 py-1 text-xs font-semibold text-[#159F9A]">
+                <span className="w-fit rounded-full bg-[#25BDB8]/15 px-3 py-1 text-xs font-semibold text-[#25BDB8]">
                   {selectedUpNext.length} selected
                 </span>
               </div>
@@ -941,7 +982,7 @@ export default function VerticalVideoManager() {
                         </span>
                       </span>
                       {selectedUpNext.includes(video.id) && (
-                        <span className="text-xs font-semibold text-[#159F9A]">
+                        <span className="text-xs font-semibold text-[#25BDB8]">
                           Selected
                         </span>
                       )}
@@ -961,7 +1002,7 @@ export default function VerticalVideoManager() {
                         key={video.id}
                         className="flex items-center gap-3 rounded-xl border border-gray-100 bg-white p-3"
                       >
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#25BDB8]/15 text-xs font-semibold text-[#159F9A]">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#25BDB8]/15 text-xs font-semibold text-[#25BDB8]">
                           {index + 1}
                         </span>
                         <span className="min-w-0 flex-1 truncate text-sm font-medium">
@@ -1041,7 +1082,7 @@ export default function VerticalVideoManager() {
         <section className="mt-10">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#159F9A]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#25BDB8]">
                 Your content
               </p>
               <h2 className="mt-1 text-2xl font-semibold">
@@ -1129,7 +1170,7 @@ export default function VerticalVideoManager() {
                         <button
                           type="button"
                           onClick={() => changeStatus(video.id, "published")}
-                          className="rounded-full bg-[#25BDB8]/15 px-3 py-2 text-xs font-semibold text-[#159F9A]"
+                          className="rounded-full bg-[#25BDB8]/15 px-3 py-2 text-xs font-semibold text-[#25BDB8]"
                         >
                           Publish
                         </button>

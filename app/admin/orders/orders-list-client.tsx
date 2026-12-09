@@ -177,7 +177,7 @@ export default function OrdersListClient({ orders, error }: Props) {
             type="button"
             onClick={clearFilters}
             disabled={!hasFilters}
-            className="h-11 w-full rounded-xl border border-[#25BDB8]/30 px-4 text-sm font-semibold text-[#087F79] transition hover:bg-[#25F4EE]/10 disabled:cursor-not-allowed disabled:opacity-40 xl:w-auto"
+            className="h-11 w-full rounded-xl border border-[#25BDB8]/30 px-4 text-sm font-semibold text-[#111111] transition hover:bg-[#25F4EE]/10 disabled:cursor-not-allowed disabled:opacity-40 xl:w-auto"
           >
             Clear filters
           </button>
@@ -236,7 +236,7 @@ export default function OrdersListClient({ orders, error }: Props) {
                   <div className="min-w-0">
                     <Link
                       href={`/admin/orders/${order.id}`}
-                      className="font-bold text-[#159F9A] transition hover:text-[#087F79]"
+                      className="font-bold text-[#25BDB8] transition hover:text-[#25BDB8]"
                     >
                       {order.order_number}
                     </Link>
@@ -261,14 +261,14 @@ export default function OrdersListClient({ orders, error }: Props) {
                     </p>
 
                     <div className="mt-2 flex flex-wrap gap-2 sm:justify-end">
-                      <span className="rounded-full bg-[#25F4EE]/20 px-3 py-1 text-xs font-semibold capitalize text-[#087F79]">
+                      <span className="rounded-full bg-[#25F4EE]/20 px-3 py-1 text-xs font-semibold capitalize text-[#111111]">
                         {statusLabel(order.order_status)}
                       </span>
 
                       <span
                         className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${
                           isPaid
-                            ? "bg-[#25BDB8]/15 text-[#087F79]"
+                            ? "bg-[#25BDB8]/15 text-[#147F7B]"
                             : "bg-orange-50 text-orange-700"
                         }`}
                       >
@@ -282,7 +282,7 @@ export default function OrdersListClient({ orders, error }: Props) {
 
                     <Link
                       href={`/admin/orders/${order.id}`}
-                      className="mt-3 inline-flex items-center text-sm font-semibold text-[#159F9A] hover:text-[#087F79]"
+                      className="mt-3 inline-flex items-center text-sm font-semibold text-[#25BDB8] hover:text-[#25BDB8]"
                     >
                       View order →
                     </Link>
@@ -312,7 +312,7 @@ export default function OrdersListClient({ orders, error }: Props) {
             <button
               type="button"
               onClick={clearFilters}
-              className="mt-4 text-sm font-semibold text-[#159F9A] hover:text-[#087F79]"
+              className="mt-4 text-sm font-semibold text-[#25BDB8] hover:text-[#25BDB8]"
             >
               Clear all filters
             </button>
@@ -331,7 +331,7 @@ export default function OrdersListClient({ orders, error }: Props) {
               type="button"
               onClick={() => setPage((current) => Math.max(1, current - 1))}
               disabled={currentPage === 1}
-              className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:border-[#25BDB8] hover:text-[#087F79] disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:border-[#25BDB8] hover:text-[#25BDB8] disabled:cursor-not-allowed disabled:opacity-40"
             >
               Previous
             </button>
@@ -342,7 +342,7 @@ export default function OrdersListClient({ orders, error }: Props) {
                 setPage((current) => Math.min(totalPages, current + 1))
               }
               disabled={currentPage === totalPages}
-              className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:border-[#25BDB8] hover:text-[#087F79] disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:border-[#25BDB8] hover:text-[#25BDB8] disabled:cursor-not-allowed disabled:opacity-40"
             >
               Next
             </button>

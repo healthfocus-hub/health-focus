@@ -191,12 +191,12 @@ export default function HomepageSettingsPage() {
           <div>
             <Link
               href="/admin"
-              className="text-sm font-medium text-[#159F9A] hover:underline"
+              className="text-sm font-semibold text-[#25BDB8] transition hover:text-[#111111]"
             >
               ← Back to Dashboard
             </Link>
 
-            <p className="mt-5 text-sm font-medium text-[#159F9A]">
+            <p className="mt-5 text-sm font-medium text-[#25BDB8]">
               Storefront Settings
             </p>
 
@@ -216,6 +216,49 @@ export default function HomepageSettingsPage() {
           </div>
         ) : (
           <>
+            <section className="mt-7 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+              {[
+                {
+                  label: "Vertical Video Feed",
+                  enabled: settings.video_feed_enabled,
+                  accent: "border-l-[#25BDB8]",
+                },
+                {
+                  label: "Hero Slider",
+                  enabled: settings.hero_slider_enabled,
+                  accent: "border-l-[#25F4EE]",
+                },
+                {
+                  label: "Featured Products",
+                  enabled: settings.featured_products_enabled,
+                  accent: "border-l-[#25BDB8]",
+                },
+                {
+                  label: "New Arrivals",
+                  enabled: settings.new_arrivals_enabled,
+                  accent: "border-l-[#25F4EE]",
+                },
+              ].map((item) => (
+                <div
+                  key={item.label}
+                  className={`min-h-[76px] rounded-2xl border border-gray-100 border-l-4 ${item.accent} bg-[#E9FAF8] px-3 py-3 shadow-sm sm:px-4`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-semibold text-gray-500 sm:text-sm">
+                      {item.label}
+                    </p>
+                    <p
+                      className={`text-lg font-extrabold ${
+                        item.enabled ? "text-[#25BDB8]" : "text-[#111111]"
+                      }`}
+                    >
+                      {item.enabled ? "ON" : "OFF"}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </section>
+
             <section className="mt-8 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-7">
               <h2 className="text-lg font-semibold">
                 Choose Homepage Layout
@@ -244,7 +287,7 @@ export default function HomepageSettingsPage() {
                         <span
                           className={`mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
                             selected
-                              ? "border-[#159F9A] bg-[#25BDB8]"
+                              ? "border-[#25BDB8] bg-[#25BDB8]"
                               : "border-gray-300"
                           }`}
                         >
@@ -325,7 +368,7 @@ export default function HomepageSettingsPage() {
 
               <p className="mt-2 text-sm text-gray-500">
                 Selected layout:{" "}
-                <span className="font-semibold text-[#159F9A]">
+                <span className="font-semibold text-[#25BDB8]">
                   {layoutOptions.find(
                     (option) => option.value === settings.layout
                   )?.title}

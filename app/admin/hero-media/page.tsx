@@ -299,7 +299,7 @@ export default function HeroMediaPage() {
       <div>
         <a
           href="/admin"
-          className="text-sm text-[#111111]/65 transition hover:text-[#25BDB8]"
+          className="text-sm font-semibold text-[#25BDB8] transition hover:text-[#111111]"
         >
           ← Back to Dashboard
         </a>
@@ -312,6 +312,45 @@ export default function HeroMediaPage() {
           Manage the photos and videos displayed in your homepage hero slider.
         </p>
       </div>
+
+      <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        {[
+          {
+            label: "Total Slides",
+            value: banners.length,
+            accent: "border-l-[#25BDB8]",
+          },
+          {
+            label: "Published",
+            value: banners.filter((banner) => banner.is_active).length,
+            accent: "border-l-[#25F4EE]",
+          },
+          {
+            label: "Unpublished",
+            value: banners.filter((banner) => !banner.is_active).length,
+            accent: "border-l-[#25BDB8]",
+          },
+          {
+            label: "Videos",
+            value: banners.filter((banner) => banner.media_type === "video").length,
+            accent: "border-l-[#25F4EE]",
+          },
+        ].map((item) => (
+          <div
+            key={item.label}
+            className={`min-h-[76px] rounded-2xl border border-gray-100 border-l-4 ${item.accent} bg-[#E9FAF8] px-3 py-3 shadow-sm sm:px-4`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-semibold text-gray-500 sm:text-sm">
+                {item.label}
+              </p>
+              <p className="text-2xl font-extrabold tabular-nums text-[#111111]">
+                {item.value.toLocaleString()}
+              </p>
+            </div>
+          </div>
+        ))}
+      </section>
 
       <section className="rounded-2xl border border-[#25BDB8]/20 bg-white p-5">
         <h2 className="text-lg font-semibold">

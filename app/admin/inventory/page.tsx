@@ -47,18 +47,31 @@ function SummaryCard({
   label,
   value,
   description,
+  accent,
 }: {
   label: string;
   value: string;
   description: string;
+  accent: "turquoise" | "cyan";
 }) {
+  const accentClass =
+    accent === "turquoise" ? "border-l-[#25BDB8]" : "border-l-[#25F4EE]";
+
   return (
-    <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6">
-      <p className="text-sm font-medium text-gray-500">{label}</p>
-      <p className="mt-3 text-3xl font-semibold tracking-tight text-[#111111]">
-        {value}
+    <div
+      className={`min-h-[88px] rounded-2xl border border-gray-100 border-l-4 ${accentClass} bg-[#E9FAF8] px-3 py-3 shadow-sm sm:px-4`}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs font-semibold text-gray-500 sm:text-sm">
+          {label}
+        </p>
+        <p className="shrink-0 text-xl font-extrabold tracking-tight text-[#111111] tabular-nums sm:text-2xl">
+          {value}
+        </p>
+      </div>
+      <p className="mt-1 text-[11px] leading-4 text-gray-400">
+        {description}
       </p>
-      <p className="mt-2 text-xs text-gray-400">{description}</p>
     </div>
   );
 }
@@ -158,24 +171,28 @@ async function InventoryReportContent() {
 
   return (
     <>
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <SummaryCard
           label="Total Units in Stock"
+          accent="turquoise"
           value={totalUnits.toLocaleString()}
           description={`${trackedProducts.length} products with inventory tracking`}
         />
         <SummaryCard
           label="Low Stock"
+          accent="cyan"
           value={lowStock.length.toString()}
           description="Products at or below their low-stock threshold"
         />
         <SummaryCard
           label="Out of Stock"
+          accent="turquoise"
           value={outOfStock.length.toString()}
           description="Products with zero available stock"
         />
         <SummaryCard
           label="Total Movements"
+          accent="cyan"
           value={(movementCount ?? 0).toLocaleString()}
           description="Recorded inventory movements"
         />
@@ -192,7 +209,7 @@ async function InventoryReportContent() {
             </div>
             <Link
               href="/admin/products"
-              className="text-sm font-medium text-[#159F9A] hover:underline"
+              className="text-sm font-medium text-[#25BDB8] hover:underline"
             >
               View products →
             </Link>
@@ -287,7 +304,7 @@ async function InventoryReportContent() {
           </div>
           <Link
             href="/admin/products"
-            className="text-sm font-medium text-[#159F9A] hover:underline"
+            className="text-sm font-medium text-[#25BDB8] hover:underline"
           >
             Manage products →
           </Link>
@@ -327,7 +344,7 @@ async function InventoryReportContent() {
                       </td>
                       <td
                         className={`px-6 py-4 font-semibold tabular-nums ${
-                          quantity > 0 ? "text-[#159F9A]" : "text-red-600"
+                          quantity > 0 ? "text-[#25BDB8]" : "text-red-600"
                         }`}
                       >
                         {quantity > 0 ? "+" : ""}
@@ -368,14 +385,14 @@ export default function InventoryReportPage() {
       <div className="mx-auto max-w-7xl">
         <Link
           href="/admin"
-          className="text-sm text-gray-500 transition hover:text-[#159F9A]"
+          className="text-sm font-semibold text-[#25BDB8] transition hover:text-[#111111]"
         >
           ← Back to Dashboard
         </Link>
 
         <header className="mt-7 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-sm font-medium text-[#159F9A]">
+            <p className="text-sm font-medium text-[#25BDB8]">
               Health Focus · Inventory
             </p>
             <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">

@@ -90,7 +90,7 @@ export default async function CustomersPage({
         <header>
           <Link
             href="/admin"
-            className="text-sm text-[#111111]/65 transition hover:text-[#25BDB8]"
+            className="text-sm font-semibold text-[#25BDB8] transition hover:text-[#111111]"
           >
             ← Dashboard
           </Link>
@@ -101,47 +101,65 @@ export default async function CustomersPage({
           </p>
         </header>
 
-        <section className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-[#25BDB8]/20 bg-white p-6 shadow-sm">
-            <p className="text-sm text-[#111111]/60">Total Customers</p>
-            <h2 className="mt-3 text-3xl font-semibold">
+        <section className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="flex min-h-[76px] items-center justify-between rounded-xl border border-[#25BDB8]/20 border-l-[3px] border-l-[#25BDB8] bg-white px-4 py-3 shadow-sm">
+            <p className="text-xs font-semibold text-gray-500 sm:text-sm">
+              Total Customers
+            </p>
+            <h2 className="text-2xl font-extrabold tabular-nums text-[#25BDB8]">
               {allCustomers.length}
             </h2>
           </div>
 
-          <div className="rounded-2xl border border-[#25BDB8]/20 bg-white p-6 shadow-sm">
-            <p className="text-sm text-[#111111]/60">Customers With Orders</p>
-            <h2 className="mt-3 text-3xl font-semibold">
+          <div className="flex min-h-[76px] items-center justify-between rounded-xl border border-[#25BDB8]/20 border-l-[3px] border-l-[#25F4EE] bg-white px-4 py-3 shadow-sm">
+            <p className="text-xs font-semibold text-gray-500 sm:text-sm">
+              Customers With Orders
+            </p>
+            <h2 className="text-2xl font-extrabold tabular-nums text-[#111111]">
               {customersWithOrders}
             </h2>
           </div>
 
-          <div className="rounded-2xl border border-[#25BDB8]/20 bg-white p-6 shadow-sm">
-            <p className="text-sm text-[#111111]/60">Total Customer Orders</p>
-            <h2 className="mt-3 text-3xl font-semibold">{totalOrders}</h2>
+          <div className="flex min-h-[76px] items-center justify-between rounded-xl border border-[#25BDB8]/20 border-l-[3px] border-l-[#25BDB8] bg-white px-4 py-3 shadow-sm">
+            <p className="text-xs font-semibold text-gray-500 sm:text-sm">
+              Total Customer Orders
+            </p>
+            <h2 className="text-2xl font-extrabold tabular-nums text-[#25BDB8]">
+              {totalOrders}
+            </h2>
           </div>
         </section>
 
-        <section className="mt-8">
-          <h2 className="mb-4 text-xl font-semibold">Customer Insights</h2>
+        <section className="mt-7">
+          <h2 className="mb-3 text-lg font-bold">Customer Insights</h2>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl border border-[#25BDB8]/20 bg-white p-6 shadow-sm">
-              <p className="text-sm text-[#111111]/60">New Customers</p>
-              <h3 className="mt-3 text-3xl font-semibold">{newCustomers}</h3>
-              <p className="mt-2 text-sm text-[#111111]/60">
-                Customers with one order
-              </p>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="flex min-h-[82px] items-center justify-between rounded-xl border border-[#25BDB8]/20 border-l-[3px] border-l-[#25BDB8] bg-white px-4 py-3 shadow-sm">
+              <div>
+                <p className="text-xs font-semibold text-gray-500 sm:text-sm">
+                  New Customers
+                </p>
+                <p className="mt-1 text-xs text-gray-400">
+                  Customers with one order
+                </p>
+              </div>
+              <h3 className="text-2xl font-extrabold tabular-nums text-[#25BDB8]">
+                {newCustomers}
+              </h3>
             </div>
 
-            <div className="rounded-2xl border border-[#25BDB8]/20 bg-white p-6 shadow-sm">
-              <p className="text-sm text-[#111111]/60">Returning Customers</p>
-              <h3 className="mt-3 text-3xl font-semibold">
+            <div className="flex min-h-[82px] items-center justify-between rounded-xl border border-[#25BDB8]/20 border-l-[3px] border-l-[#25F4EE] bg-white px-4 py-3 shadow-sm">
+              <div>
+                <p className="text-xs font-semibold text-gray-500 sm:text-sm">
+                  Returning Customers
+                </p>
+                <p className="mt-1 text-xs text-gray-400">
+                  Customers with multiple orders
+                </p>
+              </div>
+              <h3 className="text-2xl font-extrabold tabular-nums text-[#111111]">
                 {returningCustomers}
               </h3>
-              <p className="mt-2 text-sm text-[#111111]/60">
-                Customers with multiple orders
-              </p>
             </div>
           </div>
         </section>

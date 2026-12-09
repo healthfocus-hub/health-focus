@@ -163,13 +163,13 @@ export default function SocialMediaSettingsPage() {
       <div className="mx-auto max-w-4xl">
         <Link
           href="/admin"
-          className="text-sm font-medium text-[#159F9A] hover:underline"
+          className="text-sm font-semibold text-[#25BDB8] transition hover:text-[#111111]"
         >
           ← Back to Admin Dashboard
         </Link>
 
         <header className="mt-6">
-          <p className="text-sm font-medium text-[#159F9A]">
+          <p className="text-sm font-medium text-[#25BDB8]">
             Storefront Settings
           </p>
 
@@ -184,7 +184,53 @@ export default function SocialMediaSettingsPage() {
           </p>
         </header>
 
-        <section className="mt-8 space-y-4">
+        <section className="mt-7 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+          {[
+            {
+              label: "Total Platforms",
+              value: PLATFORMS.length,
+              accent: "border-l-[#25BDB8]",
+            },
+            {
+              label: "Enabled",
+              value: PLATFORMS.filter(
+                (platform) => settings[`${platform.key}_enabled`] === true
+              ).length,
+              accent: "border-l-[#25F4EE]",
+            },
+            {
+              label: "Disabled",
+              value: PLATFORMS.filter(
+                (platform) => settings[`${platform.key}_enabled`] !== true
+              ).length,
+              accent: "border-l-[#25BDB8]",
+            },
+            {
+              label: "Links Added",
+              value: PLATFORMS.filter(
+                (platform) =>
+                  String(settings[`${platform.key}_url`] ?? "").trim().length > 0
+              ).length,
+              accent: "border-l-[#25F4EE]",
+            },
+          ].map((item) => (
+            <div
+              key={item.label}
+              className={`min-h-[76px] rounded-2xl border border-gray-100 border-l-4 ${item.accent} bg-[#E9FAF8] px-3 py-3 shadow-sm sm:px-4`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-semibold text-gray-500 sm:text-sm">
+                  {item.label}
+                </p>
+                <p className="text-2xl font-extrabold tabular-nums text-[#111111]">
+                  {item.value.toLocaleString()}
+                </p>
+              </div>
+            </div>
+          ))}
+        </section>
+
+        <section className="mt-6 space-y-4">
           {PLATFORMS.map((platform) => {
             const urlKey = `${platform.key}_url`;
             const enabledKey = `${platform.key}_enabled`;
@@ -193,7 +239,7 @@ export default function SocialMediaSettingsPage() {
             return (
               <article
                 key={platform.key}
-                className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6"
+                className="rounded-2xl border border-[#BFEDEA] bg-white p-5 shadow-sm transition sm:p-6"
               >
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
@@ -266,7 +312,7 @@ export default function SocialMediaSettingsPage() {
             type="button"
             onClick={saveSettings}
             disabled={saving}
-            className="rounded-full bg-[#25BDB8] px-8 py-3.5 text-sm font-semibold text-white transition hover:bg-[#159F9A] disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-full bg-[#25BDB8] px-8 py-3.5 text-sm font-semibold text-white transition hover:bg-[#25BDB8] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {saving ? "Saving..." : "Save Changes"}
           </button>

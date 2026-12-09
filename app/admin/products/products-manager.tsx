@@ -108,39 +108,39 @@ export default function ProductsManager({
   }
 
   return (
-    <section className="mt-8">
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-        <div className="rounded-2xl border border-[#25BDB8]/15 bg-white p-5 shadow-sm">
-          <p className="text-sm text-[#111111]/60">Total Products</p>
-          <p className="mt-2 text-3xl font-semibold">
+    <section className="mt-6">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="flex min-h-[76px] items-center justify-between rounded-xl border border-[#25BDB8]/20 border-l-[3px] border-l-[#25BDB8] bg-white px-3 py-3 shadow-sm">
+          <p className="text-xs font-semibold text-gray-500 sm:text-sm">Total Products</p>
+          <p className="text-2xl font-extrabold tabular-nums text-[#25BDB8]">
             {products.length}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#25BDB8]/15 bg-white p-5 shadow-sm">
-          <p className="text-sm text-[#111111]/60">Published</p>
-          <p className="mt-2 text-3xl font-semibold text-[#25BDB8]">
+        <div className="flex min-h-[76px] items-center justify-between rounded-xl border border-[#25BDB8]/20 border-l-[3px] border-l-[#25F4EE] bg-white px-3 py-3 shadow-sm">
+          <p className="text-xs font-semibold text-gray-500 sm:text-sm">Published</p>
+          <p className="text-2xl font-extrabold tabular-nums text-[#25BDB8]">
             {publishedCount}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#25BDB8]/15 bg-white p-5 shadow-sm">
-          <p className="text-sm text-[#111111]/60">Drafts</p>
-          <p className="mt-2 text-3xl font-semibold">
+        <div className="flex min-h-[76px] items-center justify-between rounded-xl border border-[#25BDB8]/20 border-l-[3px] border-l-[#25BDB8] bg-white px-3 py-3 shadow-sm">
+          <p className="text-xs font-semibold text-gray-500 sm:text-sm">Drafts</p>
+          <p className="text-2xl font-extrabold tabular-nums text-[#111111]">
             {draftCount}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#25BDB8]/15 bg-white p-5 shadow-sm">
-          <p className="text-sm text-[#111111]/60">Low Stock</p>
-          <p className="mt-2 text-3xl font-semibold text-[#25BDB8]">
+        <div className="flex min-h-[76px] items-center justify-between rounded-xl border border-[#25BDB8]/20 border-l-[3px] border-l-[#25F4EE] bg-white px-3 py-3 shadow-sm">
+          <p className="text-xs font-semibold text-gray-500 sm:text-sm">Low Stock</p>
+          <p className="text-2xl font-extrabold tabular-nums text-[#111111]">
             {lowStockCount}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#25BDB8]/15 bg-white p-5 shadow-sm">
-          <p className="text-sm text-[#111111]/60">Out of Stock</p>
-          <p className="mt-2 text-3xl font-semibold text-[#111111]">
+        <div className="flex min-h-[76px] items-center justify-between rounded-xl border border-[#25BDB8]/20 border-l-[3px] border-l-[#25BDB8] bg-white px-3 py-3 shadow-sm">
+          <p className="text-xs font-semibold text-gray-500 sm:text-sm">Out of Stock</p>
+          <p className="text-2xl font-extrabold tabular-nums text-[#111111]">
             {outOfStockCount}
           </p>
         </div>
