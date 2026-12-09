@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { supabase } from "@/lib/supabase";
 import ProductActions from "@/app/components/product-actions";
 import ProductShelves from "@/app/components/product-shelves";
+import SocialLinks from "@/app/components/social-links";
 
 export const instant = false;
 
@@ -303,7 +304,7 @@ async function ProductContent({ slug }: { slug: string }) {
         )}
       </main>
 
-      <footer className="mt-auto border-t border-gray-200 bg-white">
+      <footer className="relative z-10 mt-auto border-t border-gray-200 bg-white">
         <div className="grid w-full grid-cols-1 items-center gap-4 px-3 py-4 sm:grid-cols-2 sm:px-6 sm:py-6">
           <div className="hidden items-center gap-2 sm:flex">
             <h2 className="text-base font-black">
@@ -323,23 +324,7 @@ async function ProductContent({ slug }: { slug: string }) {
             </Link>
           </div>
 
-          <div className="flex items-center justify-center gap-2 sm:justify-start">
-            <span title="Facebook" className="flex h-7 w-7 items-center justify-center rounded-full border border-gray-200 text-sm font-bold text-gray-600">f</span>
-            <span title="Instagram" className="flex h-7 w-7 items-center justify-center rounded-full border border-gray-200 text-gray-600">◎</span>
-            <span title="TikTok" className="flex h-7 w-7 items-center justify-center rounded-full border border-gray-200 text-sm font-black text-gray-600">♪</span>
-            <span title="YouTube" className="flex h-7 w-7 items-center justify-center rounded-full border border-gray-200 text-gray-600">▶</span>
-            <span title="X" className="flex h-7 w-7 items-center justify-center rounded-full border border-gray-200 text-sm font-bold text-gray-600">𝕏</span>
-            <a
-              href="https://wa.me/211924199916"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="WhatsApp"
-              aria-label="WhatsApp"
-              className="flex h-7 w-7 items-center justify-center rounded-full border border-gray-200 text-gray-600"
-            >
-              ☏
-            </a>
-          </div>
+          <SocialLinks />
 
           <p className="text-center text-[10px] text-gray-400 sm:text-right">
             © {new Date().getFullYear()} Health Focus. All rights reserved.

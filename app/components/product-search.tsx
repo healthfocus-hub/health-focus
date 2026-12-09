@@ -43,7 +43,7 @@ export default function ProductSearch({
       <div
         className={`flex h-10 w-full items-center gap-2 rounded-full px-4 transition sm:h-auto sm:gap-3 sm:rounded-2xl sm:px-4 sm:py-3 ${
           isSolid
-            ? "border border-[#25BDB8] bg-white shadow-sm focus-within:border-[#159B96] focus-within:ring-2 focus-within:ring-[#25BDB8]/20"
+            ? "border-2 border-[#159B96] bg-white shadow-md focus-within:border-[#117D79] focus-within:ring-2 focus-within:ring-[#25BDB8]/30"
             : isHome
               ? "border border-[#25BDB8]/70 bg-white/90 shadow-sm focus-within:border-[#159B96] focus-within:ring-2 focus-within:ring-[#25BDB8]/15"
             : "border border-white/60 bg-transparent shadow-none focus-within:border-white/90 sm:border-gray-200 sm:bg-white sm:shadow-sm sm:focus-within:border-[#25BDB8] sm:focus-within:ring-2 sm:focus-within:ring-[#25BDB8]/15"
@@ -77,7 +77,7 @@ export default function ProductSearch({
           aria-label="Search health products"
           className={`h-full min-w-0 w-full bg-transparent text-sm outline-none sm:text-sm ${
             (isSolid || isHome)
-              ? "text-gray-900 placeholder:text-gray-500"
+              ? "font-medium text-gray-950 placeholder:text-gray-600 placeholder:opacity-100"
               : "text-white placeholder:text-white/75 sm:text-gray-900 sm:placeholder:text-gray-400"
           }`}
         />
