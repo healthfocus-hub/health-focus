@@ -43,7 +43,7 @@ export default function ProductsPage() {
       <div className="mx-auto max-w-7xl">
         <Link
           href="/admin"
-          className="text-sm text-[#111111]/65 transition hover:text-[#25BDB8]"
+          className="text-sm font-semibold text-[#25BDB8] transition hover:text-[#111111]"
         >
           ← Back to Dashboard
         </Link>

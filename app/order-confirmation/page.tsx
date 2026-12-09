@@ -9,9 +9,9 @@ type Props = {
 
 export default function OrderConfirmationPage({ searchParams }: Props) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#F7F4EC] px-6 py-3 sm:px-5 sm:py-16">
-      <div className="mx-auto w-full max-w-[300px] rounded-2xl border border-[#25BDB8]/20 bg-white p-3 text-center shadow-sm sm:max-w-xl sm:rounded-3xl sm:p-12">
-        <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-[#25F4EE]/20 sm:mb-6 sm:h-20 sm:w-20">
+    <main className="flex min-h-screen items-center justify-center bg-[#F7F4EC] px-6 py-3 sm:px-5 sm:py-8">
+      <div className="mx-auto w-full max-w-[300px] rounded-2xl border border-[#25BDB8]/20 bg-white p-3 text-center shadow-sm sm:max-w-md sm:rounded-3xl sm:p-7">
+        <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-[#25F4EE]/20 sm:mb-3 sm:h-14 sm:w-14">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="42"
@@ -22,26 +22,26 @@ export default function OrderConfirmationPage({ searchParams }: Props) {
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="h-5 w-5 sm:h-[42px] sm:w-[42px]"
+            className="h-5 w-5 sm:h-7 sm:w-7"
           >
             <path d="M20 6 9 17l-5-5" />
           </svg>
         </div>
 
-        <p className="mb-1 text-[9px] font-bold uppercase tracking-[0.16em] text-[#25BDB8] sm:mb-3 sm:text-xs sm:tracking-[0.2em]">
+        <p className="mb-1 text-[9px] font-bold uppercase tracking-[0.16em] text-[#25BDB8] sm:mb-2 sm:text-xs sm:tracking-[0.2em]">
           Order received
         </p>
 
-        <h1 className="mb-1 text-lg font-bold text-[#111111] sm:mb-3 sm:text-3xl">
+        <h1 className="mb-1 text-lg font-bold text-[#111111] sm:mb-2 sm:text-2xl">
           Thank you!
         </h1>
 
-        <p className="mb-3 text-[11px] leading-[1.25rem] text-[#111111]/60 sm:mb-8 sm:text-sm sm:leading-6">
+        <p className="mb-3 text-[11px] leading-[1.25rem] text-[#111111]/60 sm:mb-4 sm:text-sm sm:leading-5">
           Your order has been placed successfully.
           Our team will contact you to confirm your order.
         </p>
 
-        <div className="mb-3 rounded-xl bg-[#F7F4EC] p-2.5 sm:mb-8 sm:rounded-2xl sm:p-5">
+        <div className="mb-3 rounded-xl bg-[#F7F4EC] p-2.5 sm:mb-4 sm:rounded-2xl sm:p-4">
           <p className="mb-1 text-[9px] font-medium text-[#111111]/60 sm:mb-2 sm:text-xs">
             YOUR ORDER NUMBER
           </p>
@@ -56,7 +56,7 @@ export default function OrderConfirmationPage({ searchParams }: Props) {
             <OrderNumber searchParams={searchParams} />
           </Suspense>
 
-          <div className="mt-2 border-t border-[#25BDB8]/20 pt-2 sm:mt-5 sm:pt-4">
+          <div className="mt-2 border-t border-[#25BDB8]/20 pt-2 sm:mt-3 sm:pt-3">
             <p className="text-[10px] text-[#111111]/60 sm:text-xs">
               Order status
             </p>
@@ -68,12 +68,12 @@ export default function OrderConfirmationPage({ searchParams }: Props) {
 
         <Link
           href="/"
-          className="block w-full rounded-full bg-[#25BDB8] px-4 py-2 text-[11px] font-semibold text-[#111111] transition hover:bg-[#25F4EE] sm:px-6 sm:py-4 sm:text-sm"
+          className="block w-full rounded-full bg-[#25BDB8] px-4 py-2 text-[11px] font-semibold text-[#111111] transition hover:bg-[#25F4EE] sm:px-6 sm:py-3 sm:text-sm"
         >
           Continue Shopping
         </Link>
 
-        <p className="mt-2 text-[9px] text-[#111111]/40 sm:mt-6 sm:text-xs">
+        <p className="mt-2 text-[9px] text-[#111111]/40 sm:mt-3 sm:text-xs">
           Health Focus — Your health. Our focus.
         </p>
       </div>

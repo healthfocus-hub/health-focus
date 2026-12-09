@@ -331,18 +331,18 @@ export default function HeroSlider() {
               type="button"
               onClick={previous}
               aria-label="Previous banner"
-              className="group flex h-10 w-10 items-center justify-center rounded-full border border-[#25BDB8] bg-white text-lg font-bold text-[#111111] shadow-sm transition-all duration-200 hover:border-[#25F4EE] hover:bg-[#25F4EE] hover:shadow-md active:scale-95"
+              className="group flex h-8 w-8 items-center justify-center rounded-full border border-[#25BDB8] bg-white text-base sm:h-10 sm:w-10 sm:text-lg font-bold text-[#111111] shadow-sm transition-all duration-200 hover:border-[#25F4EE] hover:bg-[#25F4EE] hover:shadow-md active:scale-95"
             >
-              <span className="transition-transform duration-200 group-hover:-translate-x-0.5">←</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5"><path d="M15 18 9 12l6-6" /></svg>
             </button>
 
             <button
               type="button"
               onClick={next}
               aria-label="Next banner"
-              className="group flex h-10 w-10 items-center justify-center rounded-full border border-[#25BDB8] bg-white text-lg font-bold text-[#111111] shadow-sm transition-all duration-200 hover:border-[#25F4EE] hover:bg-[#25F4EE] hover:shadow-md active:scale-95"
+              className="group flex h-8 w-8 items-center justify-center rounded-full border border-[#25BDB8] bg-white text-base sm:h-10 sm:w-10 sm:text-lg font-bold text-[#111111] shadow-sm transition-all duration-200 hover:border-[#25F4EE] hover:bg-[#25F4EE] hover:shadow-md active:scale-95"
             >
-              <span className="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"><path d="m9 18 6-6-6-6" /></svg>
             </button>
           </div>
         </div>

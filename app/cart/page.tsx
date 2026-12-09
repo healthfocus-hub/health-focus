@@ -128,7 +128,7 @@ export default function CartPage() {
             </Link>
           </div>
         ) : (
-          <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="mt-8 grid items-start gap-6 min-[900px]:grid-cols-[minmax(0,1fr)_340px]">
             {/* Cart Items */}
             <section className="min-w-0 space-y-4">
               <div className="flex items-center justify-between rounded-2xl border border-[#25BDB8]/15 bg-white px-5 py-4 shadow-sm">
@@ -227,7 +227,7 @@ export default function CartPage() {
             </section>
 
             {/* Order Summary */}
-            <aside className="h-fit rounded-2xl border border-[#25BDB8]/20 bg-white p-5 shadow-sm sm:p-6 lg:sticky lg:top-6">
+            <aside className="h-fit rounded-2xl border border-[#25BDB8]/20 bg-white p-5 shadow-sm sm:p-6 min-[900px]:sticky min-[900px]:top-6">
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-bold text-[#111111]">
                   Order Summary

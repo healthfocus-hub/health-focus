@@ -3,153 +3,234 @@ import LogoutButton from "@/app/admin/logout-button";
 import AdminNotificationCenter from "@/app/admin/admin-notification-center";
 
 export default function AdminDashboard() {
-  const sections = [
+  const groups = [
     {
-      href: "/admin/orders",
-      label: "Orders",
-      title: "Manage Orders",
-      description: "View and process customer orders.",
-      icon: "01",
+      number: "01",
+      title: "SALES & CUSTOMERS",
+      description: "Manage your customers and incoming sales.",
+      sections: [
+        {
+          href: "/admin/orders",
+          title: "Orders",
+          description: "View and process customer orders.",
+          number: "01",
+        },
+        {
+          href: "/admin/customers",
+          title: "Customers",
+          description: "View your customer information.",
+          number: "02",
+        },
+      ],
     },
     {
-      href: "/admin/products",
-      label: "Products",
-      title: "Manage Products",
-      description: "Update products and inventory.",
-      icon: "02",
+      number: "02",
+      title: "PRODUCTS & INVENTORY",
+      description: "Keep your product catalogue and stock organized.",
+      sections: [
+        {
+          href: "/admin/products",
+          title: "Products",
+          description: "Update products and inventory.",
+          number: "03",
+        },
+        {
+          href: "/admin/inventory",
+          title: "Inventory",
+          description: "Monitor stock levels and review inventory activity.",
+          number: "04",
+        },
+      ],
     },
     {
-      href: "/admin/customers",
-      label: "Customers",
-      title: "Customers",
-      description: "View your customer information.",
-      icon: "03",
+      number: "03",
+      title: "STOREFRONT & CONTENT",
+      description: "Control what customers see on your store.",
+      sections: [
+        {
+          href: "/admin/hero-media",
+          title: "Hero Media Manager",
+          description: "Upload and manage homepage slider photos and videos.",
+          number: "05",
+        },
+        {
+          href: "/admin/vertical-videos",
+          title: "Vertical Video Manager",
+          description: "Upload, organize and publish vertical promotional videos.",
+          number: "06",
+        },
+        {
+          href: "/admin/homepage-settings",
+          title: "Homepage Settings",
+          description: "Choose which sections and content appear on your homepage.",
+          number: "07",
+        },
+      ],
     },
     {
-      href: "/admin/inventory",
-      label: "Inventory",
-      title: "Inventory Reports",
-      description: "Monitor stock levels and review inventory activity.",
-      icon: "04",
-    },
-    {
-      href: "/admin/hero-media",
-      label: "Storefront Media",
-      title: "Hero Media Manager",
-      description: "Upload and manage homepage slider photos and videos.",
-      icon: "05",
-    },
-    {
-      href: "/admin/vertical-videos",
-      label: "Promotional Content",
-      title: "Vertical Video Manager",
-      description: "Upload, organize and publish vertical promotional videos.",
-      icon: "06",
-    },
-    {
-      href: "/admin/homepage-settings",
-      label: "Storefront",
-      title: "Homepage Settings",
-      description: "Choose which sections and content appear on your homepage.",
-      icon: "07",
-    },
-    {
-      href: "/admin/social-media",
-      label: "Storefront",
-      title: "Social Media Settings",
-      description: "Manage Facebook, Instagram, TikTok, YouTube, X and WhatsApp links.",
-      icon: "08",
+      number: "04",
+      title: "MARKETING",
+      description: "Manage your social presence and customer connections.",
+      sections: [
+        {
+          href: "/admin/social-media",
+          title: "Social Media Settings",
+          description: "Manage Facebook, Instagram, TikTok, YouTube, X and WhatsApp links.",
+          number: "08",
+        },
+      ],
     },
   ];
 
   return (
     <main className="min-h-screen bg-[#F7F4EC] text-[#111111]">
-      <div className="mx-auto max-w-7xl px-4 pb-7 pt-4 sm:px-6 sm:py-10">
-        <header className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-5">
+      <div className="mx-auto max-w-7xl px-4 pb-8 pt-4 sm:px-6 sm:pb-12 sm:pt-8 lg:px-8">
+
+        {/* Dashboard Header */}
+        <header className="relative min-h-[104px] sm:min-h-0 sm:flex sm:items-center sm:justify-between">
           <div>
-            <p className="pt-1 text-sm font-medium text-gray-500">
-              Health Focus
-            </p>
-            <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:mt-1 sm:text-4xl">
+            <div className="flex items-center gap-2">
+              <span className="h-2.5 w-2.5 rounded-full bg-[#25BDB8]" />
+              <p className="text-sm font-semibold tracking-wide text-[#159F9A]">
+                HEALTH FOCUS
+              </p>
+            </div>
+
+            <h1 className="mt-5 text-3xl font-bold tracking-tight sm:mt-3 sm:text-4xl">
               Admin Dashboard
             </h1>
+            <p className="mt-1 text-sm text-gray-500">
+              Your store, managed in one place.
+            </p>
           </div>
 
-          <div className="absolute right-0 top-0 flex shrink-0 items-center gap-2 sm:static sm:gap-3">
+          {/* Top-right actions */}
+          <div className="absolute right-0 top-0 flex items-center gap-1.5 sm:static sm:gap-3">
             <Link
               href="/"
-              className="flex shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-gray-200 bg-white px-2.5 py-2 text-[11px] font-medium transition hover:border-[#25BDB8] hover:text-[#159F9A] sm:px-5 sm:py-3 sm:text-sm"
+              className="flex items-center justify-center whitespace-nowrap rounded-full border border-[#25BDB8] bg-white px-2 py-2 text-[9px] font-semibold text-[#111111] shadow-sm transition-all duration-200 hover:border-[#25F4EE] hover:bg-[#25F4EE] hover:shadow-md active:scale-95 sm:px-5 sm:py-3 sm:text-sm"
             >
               View Store
             </Link>
 
-            <AdminNotificationCenter />
+            <div className="[&_button]:!h-8 [&_button]:!w-8 [&_button]:!min-h-8 [&_button]:!min-w-8">
+              <AdminNotificationCenter />
+            </div>
 
-            <div className="shrink-0 [&_button]:!h-9 [&_button]:!whitespace-nowrap [&_button]:!px-2.5 [&_button]:!py-2 [&_button]:!text-[11px] sm:[&_button]:!h-auto sm:[&_button]:!px-5 sm:[&_button]:!py-3 sm:[&_button]:!text-sm">
+            <div className="shrink-0 [&_button]:!h-8 [&_button]:!rounded-full [&_button]:!border [&_button]:!border-[#25BDB8] [&_button]:!bg-[#25BDB8] [&_button]:!px-2.5 [&_button]:!py-1.5 [&_button]:!text-[9px] [&_button]:!font-semibold [&_button]:!text-[#111111] [&_button]:!shadow-sm [&_button]:!transition-all [&_button]:hover:!border-[#25F4EE] [&_button]:hover:!bg-[#25F4EE] [&_button]:active:!scale-95 sm:[&_button]:!h-auto sm:[&_button]:!px-5 sm:[&_button]:!py-3 sm:[&_button]:!text-sm">
               <LogoutButton />
             </div>
           </div>
         </header>
 
-        <section className="relative mt-5 overflow-hidden rounded-3xl border-l-4 border-[#25BDB8] bg-[#111111] p-5 text-white sm:mt-10 sm:p-10">
-          <div className="relative z-10 max-w-2xl">
-            <p className="text-sm font-medium text-[#25BDB8]">
-              Administration
-            </p>
+        {/* Welcome Banner */}
+        <section className="relative mt-5 overflow-hidden rounded-3xl border border-[#25BDB8]/30 bg-[#111111] p-6 text-white shadow-lg shadow-[#25BDB8]/10 sm:mt-9 sm:p-10 lg:p-12">
+          <div className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-[#25F4EE] to-[#25BDB8]" />
 
-            <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
+          <div className="relative z-10 max-w-2xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#25BDB8]/40 bg-[#25BDB8]/10 px-3 py-1.5">
+              <span className="h-2 w-2 rounded-full bg-[#25F4EE]" />
+              <p className="text-xs font-semibold tracking-wider text-[#25F4EE]">
+                ADMINISTRATION
+              </p>
+            </div>
+
+            <h2 className="mt-5 text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">
               Welcome to Health Focus
             </h2>
 
-            <p className="mt-3 max-w-lg text-sm leading-6 text-gray-400 sm:text-base">
+            <p className="mt-3 max-w-lg text-sm leading-6 text-gray-300 sm:text-base sm:leading-7">
               Manage your store, orders, products and promotional content in one place.
             </p>
+
+            <div className="mt-6 h-1 w-16 rounded-full bg-gradient-to-r from-[#25BDB8] to-[#25F4EE]" />
           </div>
 
-          <div className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full border-[24px] border-[#25BDB8]/10" />
+          <div className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full border-[30px] border-[#25BDB8]/10 sm:-right-10 sm:h-80 sm:w-80" />
+          <div className="pointer-events-none absolute -bottom-28 right-24 h-56 w-56 rounded-full border-[24px] border-[#25F4EE]/10" />
+          <div className="pointer-events-none absolute right-10 top-10 h-3 w-3 rounded-full bg-[#25F4EE]/70" />
         </section>
 
-        <section className="mt-5 grid grid-cols-1 gap-4 sm:mt-10 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-          {sections.map((section) => (
-            <Link
-              key={section.href}
-              href={section.href}
-              className="group rounded-2xl border border-gray-100 border-t-2 border-t-[#25BDB8] bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-md sm:p-7"
-            >
-              <div className="flex items-center justify-between">
-                <p className="text-sm text-gray-500">
-                  {section.label}
-                </p>
-
-                <span className="text-xs font-semibold tracking-wider text-[#159F9A]/60">
-                  {section.icon}
-                </span>
-              </div>
-
-              <h3 className="mt-4 text-xl font-semibold tracking-tight">
-                {section.title}
-              </h3>
-
-              <p className="mt-2 text-sm leading-6 text-gray-400">
-                {section.description}
+        {/* Grouped Management Sections */}
+        <section className="mt-8 sm:mt-10">
+          <div className="mb-5 flex items-center justify-between">
+            <div>
+              <h2 className="text-lg font-bold tracking-tight sm:text-xl">
+                Management Centre
+              </h2>
+              <p className="mt-1 text-xs text-gray-500 sm:text-sm">
+                Everything you need to run your store.
               </p>
+            </div>
 
-              <div className="mt-6 flex items-center justify-between border-t border-gray-100 pt-4">
-                <span className="text-sm font-medium text-[#159F9A]">
-                  Open section
-                </span>
+            <span className="rounded-full border border-[#25BDB8]/30 bg-white px-3 py-1.5 text-xs font-semibold text-[#159F9A]">
+              08 Sections
+            </span>
+          </div>
 
-                <span className="text-[#159F9A] transition-transform group-hover:translate-x-1">
-                  →
-                </span>
-              </div>
-            </Link>
-          ))}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5">
+            {groups.map((group) => (
+              <section
+                key={group.number}
+                className="overflow-hidden rounded-2xl border border-[#25BDB8]/30 bg-[#111111] shadow-md shadow-[#25BDB8]/5 transition-all duration-200 hover:border-[#25BDB8]/60"
+              >
+                <div className="flex items-start justify-between gap-3 border-b border-white/10 px-4 py-4 sm:px-5">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#25F4EE]" />
+                      <h3 className="text-xs font-bold tracking-[0.12em] text-[#25F4EE]">
+                        {group.title}
+                      </h3>
+                    </div>
+                    <p className="mt-1.5 text-xs leading-5 text-gray-400">
+                      {group.description}
+                    </p>
+                  </div>
+
+                  <span className="shrink-0 text-2xl font-bold tracking-tight text-white/15">
+                    {group.number}
+                  </span>
+                </div>
+
+                <div className="px-3 py-1 sm:px-4">
+                  {group.sections.map((section, index) => (
+                    <Link
+                      key={section.href}
+                      href={section.href}
+                      className={`group flex items-center gap-3 rounded-xl px-2 py-3 transition-all duration-200 hover:bg-white/[0.07] active:scale-[0.99] sm:px-3 ${
+                        index !== group.sections.length - 1
+                          ? "border-b border-white/[0.08]"
+                          : ""
+                      }`}
+                    >
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#25BDB8]/30 bg-[#25BDB8]/15 text-xs font-bold tracking-wider text-[#25F4EE] transition-all duration-200 group-hover:border-[#25F4EE] group-hover:bg-[#25F4EE] group-hover:text-[#111111]">
+                        {section.number}
+                      </span>
+
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-semibold text-white transition-colors group-hover:text-[#25F4EE]">
+                          {section.title}
+                        </span>
+                        <span className="mt-0.5 block text-xs leading-5 text-gray-400">
+                          {section.description}
+                        </span>
+                      </span>
+
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xl text-[#25BDB8] transition-all duration-200 group-hover:translate-x-1 group-hover:bg-[#25F4EE] group-hover:text-[#111111]">
+                        →
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
         </section>
 
-        <footer className="mt-8 border-t border-gray-200 pt-6 sm:mt-12">
-          <p className="text-xs text-gray-400">
-            Health Focus · Your health. Our focus.
+        {/* Footer */}
+        <footer className="mt-9 border-t border-[#25BDB8]/20 pt-5 sm:mt-12 sm:pt-6">
+          <p className="text-center text-xs font-medium text-gray-500 sm:text-left">
+            Health Focus <span className="text-[#25BDB8]">·</span> Your health. Our focus.
           </p>
         </footer>
       </div>

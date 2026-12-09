@@ -242,65 +242,82 @@ export default function CheckoutPage() {
     },
   ].filter((method) => method.enabled);
 
+  const inputClass =
+    "w-full rounded-lg border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-[#25BDB8] focus:ring-2 focus:ring-[#25F4EE]/25";
+
+  const labelClass =
+    "mb-1.5 block text-xs font-semibold text-[#222222]";
+
   return (
-    <main className="min-h-screen bg-[#F7F4EC] px-4 py-8 sm:px-6 sm:py-12">
+    <main className="min-h-screen bg-[#F7F4EC] px-3 py-5 sm:px-6 sm:py-8">
       <div className="mx-auto max-w-5xl">
         <Link
           href="/cart"
-          className="text-sm font-medium text-[#25BDB8] hover:text-[#168E8A]"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-[#168E8A] transition hover:text-[#111111]"
         >
           ← Back to Cart
         </Link>
 
-        <div className="mt-6">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#25BDB8]">
-            Health Focus
+        <div className="mt-4 border-b border-[#25BDB8]/20 pb-4">
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#159F9A]">
+            HEALTH FOCUS
           </p>
-          <h1 className="mt-2 text-3xl font-bold text-[#111111] sm:text-4xl">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#111111] sm:text-3xl">
             Checkout
           </h1>
-          <p className="mt-2 text-sm text-gray-500">
-            Complete your delivery and payment information to place your order.
+          <p className="mt-1 text-xs text-gray-500 sm:text-sm">
+            Enter your delivery details and choose your payment method.
           </p>
         </div>
 
         {cartLoading ? (
-          <div className="mt-10 rounded-3xl bg-white px-6 py-12 text-center">
-            <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-[#25BDB8]/20 border-t-[#25BDB8]" />
-            <p className="mt-4 text-sm font-medium text-gray-500">
+          <div className="mt-6 rounded-2xl border border-[#25BDB8]/15 bg-white px-5 py-10 text-center">
+            <div className="mx-auto h-7 w-7 animate-spin rounded-full border-4 border-[#25BDB8]/20 border-t-[#25BDB8]" />
+            <p className="mt-3 text-xs font-medium text-gray-500">
               Preparing your checkout...
             </p>
           </div>
         ) : cart.length === 0 ? (
-          <div className="mt-10 rounded-3xl bg-white px-6 py-12 text-center">
-            <div className="text-4xl">🛍️</div>
-            <h2 className="mt-4 text-xl font-semibold text-[#111111]">
+          <div className="mx-auto mt-6 w-full max-w-xl rounded-2xl border border-[#25BDB8]/15 bg-white px-5 py-10 text-center">
+            <div className="text-3xl">🛍️</div>
+            <h2 className="mt-3 text-lg font-semibold text-[#111111]">
               Your cart is empty
             </h2>
-            <p className="mt-2 text-sm text-gray-500">
+            <p className="mt-1 text-xs text-gray-500">
               Add products before proceeding to checkout.
             </p>
             <Link
               href="/"
-              className="mt-6 inline-flex rounded-full bg-[#25BDB8] px-7 py-3 text-sm font-semibold text-white transition hover:bg-[#25F4EE] hover:text-black"
+              className="mt-5 inline-flex rounded-full bg-[#25BDB8] px-6 py-2.5 text-xs font-bold text-[#111111] transition hover:bg-[#25F4EE]"
             >
               Explore Products
             </Link>
           </div>
         ) : (
-          <div className="mt-8 grid gap-6 lg:grid-cols-2">
-            <section className="rounded-3xl bg-white p-5 sm:p-7">
-              <h2 className="text-lg font-bold text-[#111111]">
-                Order Summary
-              </h2>
-              <p className="mt-1 text-sm text-gray-500">
-                {totalItems} {totalItems === 1 ? "item" : "items"} in your order
-              </p>
+          <div className="mt-5 grid items-start gap-4 min-[900px]:grid-cols-[0.85fr_1.15fr] min-[900px]:gap-5">
+            {/* Order Summary */}
+            <section className="rounded-2xl border border-[#25BDB8]/20 bg-white p-4 shadow-sm sm:p-5">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-base font-bold text-[#111111]">
+                    Order Summary
+                  </h2>
+                  <p className="mt-0.5 text-xs text-gray-500">
+                    {totalItems} {totalItems === 1 ? "item" : "items"} in your order
+                  </p>
+                </div>
+                <span className="rounded-full bg-[#E9FBFA] px-2.5 py-1 text-[10px] font-bold text-[#168E8A]">
+                  {totalItems} ITEMS
+                </span>
+              </div>
 
-              <div className="mt-6 space-y-5">
+              <div className="mt-4 divide-y divide-gray-100">
                 {cart.map((item) => (
-                  <div key={item.id} className="flex items-center gap-4">
-                    <div className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-[#F7F4EC]">
+                  <div
+                    key={item.id}
+                    className="flex items-center gap-3 py-3 first:pt-0 last:pb-0"
+                  >
+                    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-[#F7F4EC] sm:h-16 sm:w-16">
                       {item.image_path ? (
                         <img
                           src={item.image_path}
@@ -308,52 +325,60 @@ export default function CheckoutPage() {
                           className="h-full w-full object-cover"
                         />
                       ) : (
-                        <div className="flex h-full items-center justify-center text-2xl">
+                        <div className="flex h-full items-center justify-center text-xl">
                           🌿
                         </div>
                       )}
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-[#111111]">
+                      <p className="line-clamp-2 text-xs font-semibold text-[#111111] sm:text-sm">
                         {item.name}
                       </p>
-                      <p className="mt-1 text-sm text-gray-500">
-                        Quantity: {item.quantity}
-                      </p>
-                      <p className="mt-2 text-sm font-semibold text-[#111111]">
-                        {formatMoney(
-                          item.price * item.quantity,
-                          item.currency
-                        )}
+                      <p className="mt-1 text-[11px] text-gray-500">
+                        Qty: {item.quantity}
                       </p>
                     </div>
+
+                    <p className="shrink-0 text-xs font-bold text-[#111111] sm:text-sm">
+                      {formatMoney(
+                        item.price * item.quantity,
+                        item.currency
+                      )}
+                    </p>
                   </div>
                 ))}
               </div>
 
-              <div className="mt-6 border-t border-gray-100 pt-5">
-                <div className="flex justify-between text-sm text-gray-500">
+              <div className="mt-4 border-t border-gray-100 pt-3">
+                <div className="flex justify-between text-xs text-gray-500">
                   <span>Total items</span>
-                  <span>{totalItems}</span>
+                  <span className="font-semibold text-[#111111]">
+                    {totalItems}
+                  </span>
                 </div>
 
                 {currencies.map((currency) => (
                   <div
                     key={currency}
-                    className="mt-4 flex justify-between"
+                    className="mt-3 flex items-center justify-between rounded-xl bg-[#E9FBFA] px-3.5 py-3"
                   >
-                    <span className="text-sm text-gray-600">
-                      Total ({currency})
-                    </span>
-                    <span className="text-lg font-bold text-[#111111]">
+                    <div>
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-[#168E8A]">
+                        Order Total
+                      </p>
+                      <p className="mt-0.5 text-[10px] text-gray-500">
+                        {currency}
+                      </p>
+                    </div>
+                    <span className="text-lg font-extrabold tracking-tight text-[#111111]">
                       {formatMoney(totals[currency], currency)}
                     </span>
                   </div>
                 ))}
 
                 {mixedCurrencies && (
-                  <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
+                  <p className="mt-3 rounded-lg bg-amber-50 p-3 text-xs leading-5 text-amber-800">
                     Your cart contains different currencies. Please return
                     to your cart and order one currency at a time.
                   </p>
@@ -361,20 +386,20 @@ export default function CheckoutPage() {
               </div>
             </section>
 
-            <section className="rounded-3xl bg-white p-5 sm:p-7">
-              <h2 className="text-lg font-bold text-[#111111]">
-                Delivery Details
-              </h2>
-              <p className="mt-1 text-sm text-gray-500">
-                Please provide accurate delivery information.
-              </p>
+            {/* Delivery and Payment */}
+            <section className="rounded-2xl border border-[#25BDB8]/20 bg-white p-4 shadow-sm sm:p-5">
+              <div>
+                <h2 className="text-base font-bold text-[#111111]">
+                  Delivery Details
+                </h2>
+                <p className="mt-0.5 text-xs text-gray-500">
+                  Where should we deliver your order?
+                </p>
+              </div>
 
-              <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+              <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
                 <div>
-                  <label
-                    htmlFor="fullName"
-                    className="mb-2 block text-sm font-semibold text-[#222222]"
-                  >
+                  <label htmlFor="fullName" className={labelClass}>
                     Full Name
                   </label>
                   <input
@@ -385,15 +410,12 @@ export default function CheckoutPage() {
                     onChange={handleChange}
                     placeholder="Enter your full name"
                     required
-                    className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-[#25BDB8] focus:ring-2 focus:ring-[#25F4EE]/30"
+                    className={inputClass}
                   />
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="phone"
-                    className="mb-2 block text-sm font-medium text-[#222222]"
-                  >
+                  <label htmlFor="phone" className={labelClass}>
                     Phone Number
                   </label>
                   <input
@@ -404,15 +426,12 @@ export default function CheckoutPage() {
                     onChange={handleChange}
                     placeholder="Enter your phone number"
                     required
-                    className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-[#25BDB8] focus:ring-2 focus:ring-[#25F4EE]/30"
+                    className={inputClass}
                   />
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="address"
-                    className="mb-2 block text-sm font-medium text-[#222222]"
-                  >
+                  <label htmlFor="address" className={labelClass}>
                     Delivery Address
                   </label>
                   <input
@@ -423,16 +442,13 @@ export default function CheckoutPage() {
                     onChange={handleChange}
                     placeholder="Enter your delivery address"
                     required
-                    className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-[#25BDB8] focus:ring-2 focus:ring-[#25F4EE]/30"
+                    className={inputClass}
                   />
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="notes"
-                    className="mb-2 block text-sm font-medium text-[#222222]"
-                  >
-                    Additional Notes (Optional)
+                  <label htmlFor="notes" className={labelClass}>
+                    Additional Notes <span className="font-normal text-gray-400">(Optional)</span>
                   </label>
                   <textarea
                     id="notes"
@@ -440,43 +456,44 @@ export default function CheckoutPage() {
                     value={form.notes}
                     onChange={handleChange}
                     placeholder="Any special delivery instructions?"
-                    rows={4}
-                    className="w-full resize-none rounded-xl border border-gray-200 px-4 py-3 text-sm text-gray-900 placeholder:text-gray-500 placeholder:opacity-100 outline-none transition focus:border-[#25BDB8] focus:ring-2 focus:ring-[#25F4EE]/30"
+                    rows={2}
+                    className={`${inputClass} resize-none`}
                   />
                 </div>
 
-                <div className="border-t border-gray-100 pt-5">
-                  <h2 className="text-lg font-bold text-[#111111]">
+                {/* Payment Methods */}
+                <div className="border-t border-gray-100 pt-4">
+                  <h2 className="text-base font-bold text-[#111111]">
                     Payment Method
                   </h2>
-                  <p className="mt-1 text-sm text-gray-500">
-                    Choose how you would like to pay.
+                  <p className="mt-0.5 text-xs text-gray-500">
+                    Select your preferred payment option.
                   </p>
 
                   {paymentLoading ? (
-                    <div className="mt-4 rounded-xl bg-[#F7F4EC] p-4 text-sm text-gray-500">
+                    <div className="mt-3 rounded-lg bg-[#F7F4EC] p-3 text-xs text-gray-500">
                       Loading available payment methods...
                     </div>
                   ) : paymentError ? (
-                    <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4">
-                      <p className="text-sm text-red-700">
+                    <div className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3">
+                      <p className="text-xs text-red-700">
                         {paymentError}
                       </p>
                       <button
                         type="button"
                         onClick={() => window.location.reload()}
-                        className="mt-3 text-sm font-semibold text-[#168E8A] underline"
+                        className="mt-2 text-xs font-semibold text-[#168E8A] underline"
                       >
                         Try again
                       </button>
                     </div>
                   ) : availableMethods.length === 0 ? (
-                    <div className="mt-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">
+                    <div className="mt-3 rounded-lg bg-amber-50 p-3 text-xs text-amber-800">
                       No payment methods are currently available. Please
                       contact Health Focus for assistance.
                     </div>
                   ) : (
-                    <div className="mt-4 space-y-3">
+                    <div className="mt-3 grid gap-2">
                       {availableMethods.map((method) => {
                         const selected = paymentMethod === method.id;
 
@@ -488,30 +505,32 @@ export default function CheckoutPage() {
                               setPaymentMethod(method.id);
                               setPaymentReference("");
                             }}
-                            className={`flex w-full items-center gap-3 rounded-2xl border p-4 text-left transition ${
+                            className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition ${
                               selected
-                                ? "border-[#25BDB8] bg-[#E9FBFA] ring-2 ring-[#25F4EE]/40"
+                                ? "border-[#25BDB8] bg-[#E9FBFA] ring-1 ring-[#25F4EE]/40"
                                 : "border-gray-200 bg-white hover:border-[#25BDB8]"
                             }`}
                           >
-                            <span className="text-2xl">{method.icon}</span>
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F7F4EC] text-lg">
+                              {method.icon}
+                            </span>
                             <span className="min-w-0 flex-1">
-                              <span className="block text-sm font-bold text-[#111111]">
+                              <span className="block text-xs font-bold text-[#111111]">
                                 {method.title}
                               </span>
-                              <span className="mt-1 block text-xs text-gray-500">
+                              <span className="mt-0.5 block text-[11px] text-gray-500">
                                 {method.description}
                               </span>
                             </span>
                             <span
-                              className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                              className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
                                 selected
                                   ? "border-[#25BDB8] bg-[#25BDB8] text-white"
                                   : "border-gray-300"
                               }`}
                             >
                               {selected && (
-                                <span className="text-xs">✓</span>
+                                <span className="text-[10px]">✓</span>
                               )}
                             </span>
                           </button>
@@ -522,11 +541,11 @@ export default function CheckoutPage() {
 
                   {paymentMethod === "bank_transfer" &&
                     paymentOptions?.bankTransfer && (
-                      <div className="mt-4 rounded-2xl border border-[#25BDB8]/40 bg-[#E9FBFA] p-4">
-                        <p className="font-bold text-[#111111]">
+                      <div className="mt-3 rounded-xl border border-[#25BDB8]/30 bg-[#E9FBFA] p-3.5">
+                        <p className="text-sm font-bold text-[#111111]">
                           Bank Transfer Instructions
                         </p>
-                        <div className="mt-3 space-y-2 text-sm">
+                        <div className="mt-2.5 space-y-1.5 text-xs">
                           <p>
                             <span className="text-gray-500">Bank:</span>{" "}
                             <strong>{paymentOptions.bankTransfer.bankName}</strong>
@@ -546,7 +565,7 @@ export default function CheckoutPage() {
                             <strong>{paymentOptions.bankTransfer.currency}</strong>
                           </p>
                         </div>
-                        <p className="mt-3 text-xs leading-5 text-gray-600">
+                        <p className="mt-2.5 text-[11px] leading-5 text-gray-600">
                           Transfer the order amount to this account, then
                           enter your transaction reference below. Your
                           payment will be manually verified by our team.
@@ -556,11 +575,11 @@ export default function CheckoutPage() {
 
                   {paymentMethod === "mtn_mobile_money" &&
                     paymentOptions?.mtn && (
-                      <div className="mt-4 rounded-2xl border border-[#25BDB8]/40 bg-[#E9FBFA] p-4">
-                        <p className="font-bold text-[#111111]">
+                      <div className="mt-3 rounded-xl border border-[#25BDB8]/30 bg-[#E9FBFA] p-3.5">
+                        <p className="text-sm font-bold text-[#111111]">
                           MTN Mobile Money Instructions
                         </p>
-                        <div className="mt-3 space-y-2 text-sm">
+                        <div className="mt-2.5 space-y-1.5 text-xs">
                           <p>
                             <span className="text-gray-500">Receiving name:</span>{" "}
                             <strong>{paymentOptions.mtn.accountName}</strong>
@@ -570,7 +589,7 @@ export default function CheckoutPage() {
                             <strong>{paymentOptions.mtn.number}</strong>
                           </p>
                         </div>
-                        <p className="mt-3 text-xs leading-5 text-gray-600">
+                        <p className="mt-2.5 text-[11px] leading-5 text-gray-600">
                           Send your payment to this number, then enter
                           your transaction reference below. Your payment
                           will be manually verified by our team.
@@ -580,10 +599,10 @@ export default function CheckoutPage() {
 
                   {(paymentMethod === "bank_transfer" ||
                     paymentMethod === "mtn_mobile_money") && (
-                    <div className="mt-4">
+                    <div className="mt-3">
                       <label
                         htmlFor="paymentReference"
-                        className="mb-2 block text-sm font-semibold text-[#222222]"
+                        className={labelClass}
                       >
                         Payment Transaction Reference
                       </label>
@@ -597,9 +616,9 @@ export default function CheckoutPage() {
                         placeholder="Enter your transaction reference"
                         required
                         maxLength={150}
-                        className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-[#25BDB8] focus:ring-2 focus:ring-[#25F4EE]/30"
+                        className={inputClass}
                       />
-                      <p className="mt-2 text-xs text-gray-500">
+                      <p className="mt-1.5 text-[11px] text-gray-500">
                         Your order will remain pending until our team
                         verifies the payment.
                       </p>
@@ -607,11 +626,11 @@ export default function CheckoutPage() {
                   )}
 
                   {paymentMethod === "cash_on_delivery" && (
-                    <div className="mt-4 rounded-2xl border border-[#25BDB8]/40 bg-[#E9FBFA] p-4">
-                      <p className="font-semibold text-[#111111]">
+                    <div className="mt-3 rounded-xl border border-[#25BDB8]/30 bg-[#E9FBFA] p-3.5">
+                      <p className="text-xs font-semibold text-[#111111]">
                         Pay when your order arrives.
                       </p>
-                      <p className="mt-1 text-xs leading-5 text-gray-600">
+                      <p className="mt-1 text-[11px] leading-5 text-gray-600">
                         Our team will contact you to confirm your order
                         and delivery arrangements. No transaction
                         reference is needed.
@@ -630,12 +649,12 @@ export default function CheckoutPage() {
                     !paymentMethod ||
                     availableMethods.length === 0
                   }
-                  className="w-full rounded-full bg-[#25BDB8] px-6 py-4 text-sm font-bold text-white shadow-sm transition hover:bg-[#25F4EE] hover:text-black disabled:cursor-not-allowed disabled:opacity-40"
+                  className="w-full rounded-full bg-[#25BDB8] px-5 py-3 text-sm font-bold text-[#111111] shadow-sm transition hover:bg-[#25F4EE] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {isSubmitting ? "Submitting Order..." : "Place Order"}
                 </button>
 
-                <p className="text-center text-xs text-gray-400">
+                <p className="text-center text-[11px] text-gray-400">
                   Your order will be submitted for confirmation.
                 </p>
               </form>
