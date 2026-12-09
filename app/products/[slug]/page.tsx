@@ -1,3 +1,4 @@
+import StorefrontCartButton from "@/app/components/storefront-cart-button";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Suspense } from "react";
@@ -186,9 +187,7 @@ async function ProductContent({ slug }: { slug: string }) {
           <Link href="/shop" className="text-gray-600 hover:text-[#25BDB8]">
             Shop
           </Link>
-          <Link href="/cart" className="text-gray-700 hover:text-[#25BDB8]">
-            Cart
-          </Link>
+          <StorefrontCartButton />
         </div>
       </header>
 

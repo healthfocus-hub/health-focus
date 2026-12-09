@@ -62,13 +62,11 @@ export default function ProductShelves({
           >
             {showCollectionHeading && (
               <div className="mb-4 flex items-end justify-between gap-3 sm:mb-5">
-                <div>
-                  <h2 className="mt-1 text-lg font-bold tracking-tight text-gray-900 sm:mt-2 sm:text-2xl">
-                    {category.name}
-                  </h2>
-                </div>
+                <h2 className="text-lg font-bold tracking-tight text-[#111111] sm:text-2xl">
+                  {category.name}
+                </h2>
 
-                <span className="shrink-0 text-[10px] font-medium text-gray-400 sm:text-xs">
+                <span className="shrink-0 text-[10px] font-medium text-gray-500 sm:text-xs">
                   {categoryProducts.length}{" "}
                   {categoryProducts.length === 1 ? "product" : "products"}
                 </span>
@@ -79,7 +77,7 @@ export default function ProductShelves({
               {categoryProducts.map((product) => (
                 <article
                   key={product.id}
-                  className={`flex min-w-0 flex-col overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm transition hover:shadow-md sm:rounded-2xl ${
+                  className={`group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#25BDB8]/20 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[#25BDB8]/60 hover:shadow-md ${
                     hasSingleProduct
                       ? "col-span-2 w-full max-w-[420px] sm:col-span-2"
                       : "w-full"
@@ -94,12 +92,13 @@ export default function ProductShelves({
                         <img
                           src={product.image_path}
                           alt={product.image_alt_text?.trim() || product.name}
-                          className="h-full w-full object-contain p-2"
+                          loading="lazy"
+                          className="h-full w-full object-contain p-3 transition-transform duration-300 group-hover:scale-[1.04] sm:p-4"
                         />
                       ) : (
                         <div className="text-center text-3xl sm:text-4xl">
                           🌿
-                          <p className="mt-1 text-[10px] text-gray-400">
+                          <p className="mt-1 text-[10px] text-gray-500">
                             Image coming soon
                           </p>
                         </div>
@@ -107,13 +106,13 @@ export default function ProductShelves({
 
                       <div className="absolute left-2 top-2 flex flex-col gap-1">
                         {product.is_new && (
-                          <span className="rounded-full bg-[#25BDB8] px-2 py-1 text-[9px] font-bold text-white sm:text-[10px]">
+                          <span className="rounded-full bg-[#25BDB8] px-2.5 py-1 text-[9px] font-bold tracking-wide text-white sm:text-[10px]">
                             NEW
                           </span>
                         )}
 
                         {product.is_featured && (
-                          <span className="rounded-full bg-[#25F4EE] px-2 py-1 text-[9px] font-bold text-gray-900 sm:text-[10px]">
+                          <span className="rounded-full bg-[#25F4EE] px-2.5 py-1 text-[9px] font-bold tracking-wide text-[#111111] sm:text-[10px]">
                             FEATURED
                           </span>
                         )}
@@ -121,11 +120,11 @@ export default function ProductShelves({
                     </div>
 
                     <div className="px-3 pb-2 pt-3 sm:px-4 sm:pt-4">
-                      <h3 className="line-clamp-2 min-h-[36px] text-xs font-semibold leading-5 text-gray-900 sm:min-h-[44px] sm:text-sm">
+                      <h3 className="line-clamp-2 min-h-[40px] text-xs font-semibold leading-5 text-[#111111] transition-colors group-hover:text-[#159B96] sm:min-h-[44px] sm:text-sm">
                         {product.name}
                       </h3>
 
-                      <p className="mt-1 text-sm font-extrabold text-[#25BDB8] sm:mt-2 sm:text-base">
+                      <p className="mt-1 text-sm font-extrabold text-[#159B96] sm:mt-2 sm:text-base">
                         {product.currency}{" "}
                         {Number(product.price).toFixed(2)}
                       </p>

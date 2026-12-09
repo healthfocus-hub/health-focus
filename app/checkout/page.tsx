@@ -441,7 +441,7 @@ export default function CheckoutPage() {
                     onChange={handleChange}
                     placeholder="Any special delivery instructions?"
                     rows={4}
-                    className="w-full resize-none rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-[#25BDB8] focus:ring-2 focus:ring-[#25F4EE]/30"
+                    className="w-full resize-none rounded-xl border border-gray-200 px-4 py-3 text-sm text-gray-900 placeholder:text-gray-500 placeholder:opacity-100 outline-none transition focus:border-[#25BDB8] focus:ring-2 focus:ring-[#25F4EE]/30"
                   />
                 </div>
 
