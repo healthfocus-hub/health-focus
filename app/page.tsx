@@ -79,7 +79,7 @@ function isSafeSocialUrl(value: string | null | undefined): value is string {
 
 function ProductCard({ product }: { product: Product }) {
   return (
-    <article className="w-[165px] min-w-[165px] snap-start overflow-hidden rounded-xl border border-gray-100 bg-white sm:w-[230px] sm:min-w-[230px] sm:rounded-2xl">
+    <article className="w-full min-w-0 overflow-hidden rounded-xl border border-[#CDEFE5] bg-white sm:rounded-2xl">
       <Link href={`/products/${product.slug}`} className="block">
         <div className="flex h-[125px] items-center justify-center bg-[#F8F8F5] p-3 sm:h-44 sm:p-4">
           {product.image_path ? (
@@ -160,7 +160,7 @@ function HighlightSection({
         </p>
       </div>
 
-      <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-3 sm:gap-4 sm:px-6">
+      <div className="grid grid-cols-2 auto-rows-max gap-3 px-3 pb-3 sm:gap-4 sm:px-6 md:grid-cols-4 2xl:grid-cols-6">
         {products.map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}
