@@ -15,11 +15,20 @@ type Props = {
   quantity: number;
 };
 
-export default function AddToCartButton({ product, quantity }: Props) {
-  const [status, setStatus] = useState<"idle" | "added" | "error">("idle");
+type Status = "idle" | "loading" | "added" | "error";
 
-  function addToCart() {
+export default function AddToCartButton({ product, quantity }: Props) {
+  const [status, setStatus] = useState<Status>("idle");
+
+  async function addToCart() {
+    if (status === "loading") return;
+
+    setStatus("loading");
+
     try {
+      // Keep the loading feedback visible long enough to be noticed.
+      await new Promise((resolve) => window.setTimeout(resolve, 250));
+
       const savedCart = localStorage.getItem("health-focus-cart");
       const cart = savedCart ? JSON.parse(savedCart) : [];
 
@@ -53,25 +62,44 @@ export default function AddToCartButton({ product, quantity }: Props) {
       <button
         type="button"
         onClick={addToCart}
+        disabled={status === "loading"}
         aria-live="polite"
-        className={`storefront-interactive flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition-colors duration-200 sm:text-sm ${
+        aria-busy={status === "loading"}
+        className={`storefront-interactive flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition-all duration-200 disabled:cursor-wait sm:text-sm ${
           status === "added"
             ? "bg-[#111111] text-white"
             : status === "error"
               ? "bg-red-100 text-red-700"
-              : "bg-[#25BDB8] text-[#111111] hover:bg-[#25F4EE]"
+              : status === "loading"
+                ? "bg-[#DDF5EF] text-[#168C87]"
+                : "bg-[#25BDB8] text-[#111111] hover:bg-[#25F4EE]"
         }`}
       >
-        {status === "added" ? (
+        {status === "loading" ? (
           <>
-            <span className="animate-[hf-toast-in_220ms_ease-out] text-base" aria-hidden="true">✓</span>
+            <span
+              aria-hidden="true"
+              className="h-4 w-4 animate-spin rounded-full border-2 border-[#168C87]/30 border-t-[#168C87]"
+            />
+            Adding to Cart...
+          </>
+        ) : status === "added" ? (
+          <>
+            <span
+              className="animate-[hf-toast-in_220ms_ease-out] text-base"
+              aria-hidden="true"
+            >
+              ✓
+            </span>
             Added to Cart
           </>
         ) : status === "error" ? (
           <>Couldn't add item. Try again.</>
         ) : (
           <>
-            <span aria-hidden="true" className="text-base">+</span>
+            <span aria-hidden="true" className="text-base">
+              +
+            </span>
             Add to Cart
           </>
         )}

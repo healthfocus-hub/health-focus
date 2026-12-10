@@ -300,12 +300,6 @@ export default function CartPage() {
                   Your order details will be reviewed at checkout.
                 </p>
 
-                <Link
-                  href="/"
-                  className="storefront-interactive mt-3 flex w-full items-center justify-center rounded-full border border-[#25BDB8]/30 px-5 py-3 text-sm font-semibold text-[#147F7B] hover:bg-[#E9FAF8]"
-                >
-                  Continue Shopping
-                </Link>
               </aside>
             </div>
           </>
