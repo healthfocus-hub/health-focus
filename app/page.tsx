@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { supabaseAdmin } from "@/lib/supabase-admin";
@@ -170,7 +171,7 @@ function HighlightSection({
 
 export const instant = false;
 
-export default async function Home() {
+async function HomeContent() {
   const [
     { data: categories, error },
     { data: products, error: productsError },
@@ -283,7 +284,7 @@ export default async function Home() {
           <div className="flex items-center gap-2 sm:gap-3">
             <CategoryMenu categories={visibleCategories} />
 
-            <Link href="/" className="block">
+            <Link href="/" aria-label="Health Focus home" className="storefront-interactive block rounded-sm">
               <h1 className="text-xl font-black tracking-tight sm:text-2xl">
                 Health <span className="text-[#25BDB8]">Focus</span>
               </h1>
@@ -403,42 +404,42 @@ export default async function Home() {
           </div>
 
           <div className="hidden items-center justify-end gap-5 text-xs font-medium text-gray-500 sm:flex">
-            <Link href="/" className="hover:text-[#25BDB8]">
+            <Link href="/" className="storefront-interactive rounded-sm hover:text-[#25BDB8]">
               Home
             </Link>
-            <Link href="/cart" className="hover:text-[#25BDB8]">
+            <Link href="/cart" className="storefront-interactive rounded-sm hover:text-[#25BDB8]">
               Shopping Cart
             </Link>
           </div>
 
           <div className="flex items-center justify-center gap-2 sm:justify-start">
             {socialSettingsRow?.facebook_enabled && isSafeSocialUrl(socialSettingsRow.facebook_url) && (
-              <a href={socialSettingsRow.facebook_url} target="_blank" rel="noopener noreferrer" title="Facebook" aria-label="Facebook" className="flex h-9 w-9 items-center justify-center rounded-full border border-[#25BDB8] bg-white text-[#111111] shadow-sm transition-all duration-200 hover:border-[#25F4EE] hover:bg-[#25F4EE] hover:text-[#111111] hover:shadow-md active:scale-95 text-sm font-bold text-gray-600">
+              <a href={socialSettingsRow.facebook_url} target="_blank" rel="noopener noreferrer" title="Facebook" aria-label="Facebook" className="storefront-interactive flex h-9 w-9 items-center justify-center rounded-full border border-[#25BDB8] bg-white text-[#111111] shadow-sm transition-all duration-200 hover:border-[#25F4EE] hover:bg-[#25F4EE] hover:text-[#111111] hover:shadow-md active:scale-95 text-sm font-bold text-gray-600">
                 f
               </a>
             )}
             {socialSettingsRow?.instagram_enabled && isSafeSocialUrl(socialSettingsRow.instagram_url) && (
-              <a href={socialSettingsRow.instagram_url} target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram" className="flex h-9 w-9 items-center justify-center rounded-full border border-[#25BDB8] bg-white text-[#111111] shadow-sm transition-all duration-200 hover:border-[#25F4EE] hover:bg-[#25F4EE] hover:text-[#111111] hover:shadow-md active:scale-95 text-gray-600">
+              <a href={socialSettingsRow.instagram_url} target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram" className="storefront-interactive flex h-9 w-9 items-center justify-center rounded-full border border-[#25BDB8] bg-white text-[#111111] shadow-sm transition-all duration-200 hover:border-[#25F4EE] hover:bg-[#25F4EE] hover:text-[#111111] hover:shadow-md active:scale-95 text-gray-600">
                 ◎
               </a>
             )}
             {socialSettingsRow?.tiktok_enabled && isSafeSocialUrl(socialSettingsRow.tiktok_url) && (
-              <a href={socialSettingsRow.tiktok_url} target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok" className="flex h-9 w-9 items-center justify-center rounded-full border border-[#25BDB8] bg-white text-[#111111] shadow-sm transition-all duration-200 hover:border-[#25F4EE] hover:bg-[#25F4EE] hover:text-[#111111] hover:shadow-md active:scale-95 text-sm font-black text-gray-600">
+              <a href={socialSettingsRow.tiktok_url} target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok" className="storefront-interactive flex h-9 w-9 items-center justify-center rounded-full border border-[#25BDB8] bg-white text-[#111111] shadow-sm transition-all duration-200 hover:border-[#25F4EE] hover:bg-[#25F4EE] hover:text-[#111111] hover:shadow-md active:scale-95 text-sm font-black text-gray-600">
                 ♪
               </a>
             )}
             {socialSettingsRow?.youtube_enabled && isSafeSocialUrl(socialSettingsRow.youtube_url) && (
-              <a href={socialSettingsRow.youtube_url} target="_blank" rel="noopener noreferrer" title="YouTube" aria-label="YouTube" className="flex h-9 w-9 items-center justify-center rounded-full border border-[#25BDB8] bg-white text-[#111111] shadow-sm transition-all duration-200 hover:border-[#25F4EE] hover:bg-[#25F4EE] hover:text-[#111111] hover:shadow-md active:scale-95 text-gray-600">
+              <a href={socialSettingsRow.youtube_url} target="_blank" rel="noopener noreferrer" title="YouTube" aria-label="YouTube" className="storefront-interactive flex h-9 w-9 items-center justify-center rounded-full border border-[#25BDB8] bg-white text-[#111111] shadow-sm transition-all duration-200 hover:border-[#25F4EE] hover:bg-[#25F4EE] hover:text-[#111111] hover:shadow-md active:scale-95 text-gray-600">
                 ▶
               </a>
             )}
             {socialSettingsRow?.x_enabled && isSafeSocialUrl(socialSettingsRow.x_url) && (
-              <a href={socialSettingsRow.x_url} target="_blank" rel="noopener noreferrer" title="X" aria-label="X" className="flex h-9 w-9 items-center justify-center rounded-full border border-[#25BDB8] bg-white text-[#111111] shadow-sm transition-all duration-200 hover:border-[#25F4EE] hover:bg-[#25F4EE] hover:text-[#111111] hover:shadow-md active:scale-95 text-sm font-bold text-gray-600">
+              <a href={socialSettingsRow.x_url} target="_blank" rel="noopener noreferrer" title="X" aria-label="X" className="storefront-interactive flex h-9 w-9 items-center justify-center rounded-full border border-[#25BDB8] bg-white text-[#111111] shadow-sm transition-all duration-200 hover:border-[#25F4EE] hover:bg-[#25F4EE] hover:text-[#111111] hover:shadow-md active:scale-95 text-sm font-bold text-gray-600">
                 𝕏
               </a>
             )}
             {socialSettingsRow?.whatsapp_enabled && isSafeSocialUrl(socialSettingsRow.whatsapp_url) && (
-              <a href={socialSettingsRow.whatsapp_url} target="_blank" rel="noopener noreferrer" title="WhatsApp" aria-label="WhatsApp" className="flex h-9 w-9 items-center justify-center rounded-full border border-[#25BDB8] bg-white text-[#111111] shadow-sm transition-all duration-200 hover:border-[#25F4EE] hover:bg-[#25F4EE] hover:text-[#111111] hover:shadow-md active:scale-95 text-gray-600">
+              <a href={socialSettingsRow.whatsapp_url} target="_blank" rel="noopener noreferrer" title="WhatsApp" aria-label="WhatsApp" className="storefront-interactive flex h-9 w-9 items-center justify-center rounded-full border border-[#25BDB8] bg-white text-[#111111] shadow-sm transition-all duration-200 hover:border-[#25F4EE] hover:bg-[#25F4EE] hover:text-[#111111] hover:shadow-md active:scale-95 text-gray-600">
                 ☏
               </a>
             )}
@@ -450,5 +451,31 @@ export default async function Home() {
         </div>
       </footer>
     </main>
+  );
+}
+
+
+function HomeLoading() {
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-[#F7F4EC]">
+      <div className="flex flex-col items-center gap-4">
+        <div
+          className="h-10 w-10 animate-spin rounded-full border-4 border-[#25BDB8] border-t-transparent"
+          role="status"
+          aria-label="Loading"
+        />
+        <p className="text-sm font-semibold text-gray-600">
+          Loading Health Focus...
+        </p>
+      </div>
+    </main>
+  );
+}
+
+export default function Home() {
+  return (
+    <Suspense fallback={<HomeLoading />}>
+      <HomeContent />
+    </Suspense>
   );
 }

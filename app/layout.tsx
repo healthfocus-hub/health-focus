@@ -30,6 +30,42 @@ const structuredData = siteUrl
             "@type": "Country",
             name: "South Sudan",
           },
+          hasMerchantReturnPolicy: {
+            "@type": "MerchantReturnPolicy",
+            applicableCountry: "SS",
+            returnPolicyCategory:
+              "https://schema.org/MerchantReturnFiniteReturnWindow",
+            merchantReturnDays: 7,
+            itemCondition: "https://schema.org/NewCondition",
+            returnPolicyDescription:
+              "Returns are accepted within 7 days from the date the customer receives the product, provided the product remains sealed, unopened, unused, and undamaged.",
+          },
+          hasShippingService: {
+            "@type": "ShippingService",
+            "@id": `${siteUrl}/#shipping-policy`,
+            name: "Health Focus South Sudan Delivery",
+            description:
+              "Delivery within Juba costs USD 2 for product subtotals below USD 150. Delivery to other locations in South Sudan costs USD 5 for product subtotals below USD 150. Delivery is free when the product subtotal is USD 150 or more. The subtotal is calculated before delivery charges.",
+            shippingConditions: [
+              {
+                "@type": "ShippingConditions",
+                shippingDestination: {
+                  "@type": "DefinedRegion",
+                  addressCountry: "SS",
+                },
+                orderValue: {
+                  "@type": "MonetaryAmount",
+                  minValue: 150,
+                  currency: "USD",
+                },
+                shippingRate: {
+                  "@type": "MonetaryAmount",
+                  value: 0,
+                  currency: "USD",
+                },
+              },
+            ],
+          },
         },
         {
           "@type": "WebSite",

@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { supabase } from "@/lib/supabase";
 import ProductActions from "@/app/components/product-actions";
+import ProductImageViewer from "@/app/components/product-image-viewer";
 import ProductShelves from "@/app/components/product-shelves";
 import SocialLinks from "@/app/components/social-links";
 
@@ -69,7 +70,7 @@ async function ProductContent({ slug }: { slug: string }) {
   const { data: product, error } = await supabase
     .from("products")
     .select(
-      "id, name, slug, price, currency, image_path, image_alt_text, description, is_new, is_featured, category_id, seo_title, seo_description"
+      "id, name, slug, price, currency, image_path, image_alt_text, description, is_new, is_featured, category_id, seo_title, seo_description, track_inventory, stock_quantity"
     )
     .eq("slug", slug)
     .eq("status", "published")
@@ -136,6 +137,14 @@ async function ProductContent({ slug }: { slug: string }) {
       "@type": "Offer",
       price: Number(product.price),
       priceCurrency: product.currency,
+      ...(product.track_inventory
+        ? {
+            availability:
+              Number(product.stock_quantity) > 0
+                ? "https://schema.org/InStock"
+                : "https://schema.org/OutOfStock",
+          }
+        : {}),
     },
   };
 
@@ -216,32 +225,12 @@ async function ProductContent({ slug }: { slug: string }) {
         </Link>
 
         <section className="grid grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] items-start gap-3 rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:gap-6 sm:p-6 lg:gap-8 lg:p-8">
-          <div className="relative flex aspect-[4/5] max-h-[390px] items-center justify-center overflow-hidden rounded-lg bg-[#F7F4EC] p-0">
-            {product.image_path ? (
-              <img
-                src={product.image_path}
-                alt={product.image_alt_text?.trim() || product.name}
-                className="h-full w-full object-contain"
-              />
-            ) : (
-              <div className="text-center text-xs text-gray-400">
-                Product image unavailable
-              </div>
-            )}
-
-            <div className="absolute left-2 top-2 flex flex-col gap-1">
-              {product.is_new && (
-                <span className="rounded-full bg-[#25BDB8] px-2 py-1 text-[9px] font-bold text-white sm:text-xs">
-                  NEW
-                </span>
-              )}
-              {product.is_featured && (
-                <span className="rounded-full bg-[#25F4EE] px-2 py-1 text-[9px] font-bold text-gray-900 sm:text-xs">
-                  FEATURED
-                </span>
-              )}
-            </div>
-          </div>
+          <ProductImageViewer
+            src={product.image_path}
+            alt={product.image_alt_text?.trim() || product.name}
+            isNew={product.is_new}
+            isFeatured={product.is_featured}
+          />
 
           <div className="min-w-0">
             {category && (

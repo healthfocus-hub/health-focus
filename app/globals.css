@@ -3,6 +3,9 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --hf-turquoise: #25BDB8;
+  --hf-cyan: #25F4EE;
+  --hf-off-white: #F7F4EC;
 }
 
 @theme inline {
@@ -24,7 +27,123 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
 /* Hide WhatsApp button on all Admin pages */
 body:has([data-admin-area]) .whatsapp-floating-button {
   display: none !important;
+}
+
+/* Health Focus customer-facing interactions */
+body:not(:has([data-admin-area])) .storefront-interactive {
+  transition:
+    transform 180ms ease,
+    opacity 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+@media (hover: hover) {
+  body:not(:has([data-admin-area])) .storefront-interactive:hover {
+    filter: brightness(0.97);
   }
+}
+
+body:not(:has([data-admin-area])) .storefront-interactive:active {
+  transform: scale(0.975);
+}
+
+body:not(:has([data-admin-area])) :focus-visible {
+  outline: 2px solid var(--hf-turquoise);
+  outline-offset: 3px;
+}
+
+/* Loading spinner */
+.storefront-spinner {
+  display: inline-block;
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: hf-spin 650ms linear infinite;
+}
+
+@keyframes hf-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Skeleton loading placeholders */
+.storefront-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: #e8eeed;
+  border-radius: 12px;
+}
+
+.storefront-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(37, 189, 184, 0.16),
+    transparent
+  );
+  animation: hf-shimmer 1.5s infinite;
+}
+
+@keyframes hf-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Success and error notification entrance */
+.storefront-toast {
+  animation: hf-toast-in 220ms ease-out both;
+}
+
+@keyframes hf-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Respect accessibility preferences */
+@media (prefers-reduced-motion: reduce) {
+  body:not(:has([data-admin-area])) *,
+  body:not(:has([data-admin-area])) *::before,
+  body:not(:has([data-admin-area])) *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}\n
+
+/* Keep the rounded search container focus effect without an inner rectangle. */
+body:not(:has([data-admin-area])) input.product-search-input:focus-visible {
+  outline: none;
+  outline-offset: 0;
+}
+
+/* Remove the inner search-field rectangle; keep the outer rounded focus style. */
+body:not(:has([data-admin-area])) input.product-search-input:focus,
+body:not(:has([data-admin-area])) input.product-search-input:focus-visible {
+  outline: none !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+  -webkit-appearance: none;
+  appearance: none;
+}

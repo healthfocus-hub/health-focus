@@ -40,7 +40,7 @@ export default function StorefrontCartButton() {
     <Link
       href="/cart"
       aria-label={`Shopping cart, ${cartCount} items`}
-      className="group relative inline-flex items-center justify-center gap-1.5 rounded-full border border-[#25BDB8] bg-white px-3 py-2 text-xs font-bold text-[#111111] shadow-sm transition-all duration-200 hover:border-[#25F4EE] hover:bg-[#25F4EE] hover:shadow-md active:scale-95 sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
+      className="storefront-interactive group relative inline-flex items-center justify-center gap-1.5 rounded-full border border-[#25BDB8] bg-white px-3 py-2 text-xs font-bold text-[#111111] shadow-sm transition-all duration-200 hover:border-[#25F4EE] hover:bg-[#25F4EE] hover:shadow-md sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
     >
       <svg
         viewBox="0 0 24 24"
@@ -60,7 +60,10 @@ export default function StorefrontCartButton() {
       <span>Cart</span>
 
       {cartCount > 0 && (
-        <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-[#25BDB8] px-1 text-[9px] sm:h-5 sm:min-w-5 sm:text-[10px] font-black leading-none text-white group-hover:bg-white group-hover:text-[#111111]">
+        <span
+          key={cartCount}
+          className="flex h-4 min-w-4 animate-[hf-toast-in_220ms_ease-out] items-center justify-center rounded-full bg-[#25BDB8] px-1 text-[9px] font-black leading-none text-white group-hover:bg-white group-hover:text-[#111111] sm:h-5 sm:min-w-5 sm:text-[10px]"
+        >
           {cartCount > 99 ? "99+" : cartCount}
         </span>
       )}

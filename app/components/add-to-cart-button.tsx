@@ -15,11 +15,8 @@ type Props = {
   quantity: number;
 };
 
-export default function AddToCartButton({
-  product,
-  quantity,
-}: Props) {
-  const [added, setAdded] = useState(false);
+export default function AddToCartButton({ product, quantity }: Props) {
+  const [status, setStatus] = useState<"idle" | "added" | "error">("idle");
 
   function addToCart() {
     try {
@@ -37,45 +34,66 @@ export default function AddToCartButton({
       if (existingItem) {
         existingItem.quantity += quantity;
       } else {
-        cart.push({
-          ...product,
-          quantity,
-        });
+        cart.push({ ...product, quantity });
       }
 
       localStorage.setItem("health-focus-cart", JSON.stringify(cart));
       window.dispatchEvent(new Event("cart-updated"));
 
-      setAdded(true);
-      window.setTimeout(() => setAdded(false), 1800);
+      setStatus("added");
+      window.setTimeout(() => setStatus("idle"), 2200);
     } catch {
-      setAdded(false);
-      alert("Unable to add this product to your cart. Please try again.");
+      setStatus("error");
+      window.setTimeout(() => setStatus("idle"), 3000);
     }
   }
 
   return (
-    <button
-      type="button"
-      onClick={addToCart}
-      aria-live="polite"
-      className={`mt-1 flex min-h-10 w-full items-center justify-center gap-2 rounded-full px-3 py-2.5 text-[11px] font-bold transition duration-200 active:scale-[0.98] sm:min-h-11 sm:px-4 sm:text-sm ${
-        added
-          ? "bg-[#111111] text-white"
-          : "bg-[#25BDB8] text-[#111111] hover:bg-[#25F4EE]"
-      }`}
-    >
-      {added ? (
-        <>
-          <span aria-hidden="true">✓</span>
-          Added to Cart
-        </>
-      ) : (
-        <>
-          <span aria-hidden="true">+</span>
-          Add to Cart
-        </>
-      )}
-    </button>
+    <div className="mt-1 w-full">
+      <button
+        type="button"
+        onClick={addToCart}
+        aria-live="polite"
+        className={`storefront-interactive flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition-colors duration-200 sm:text-sm ${
+          status === "added"
+            ? "bg-[#111111] text-white"
+            : status === "error"
+              ? "bg-red-100 text-red-700"
+              : "bg-[#25BDB8] text-[#111111] hover:bg-[#25F4EE]"
+        }`}
+      >
+        {status === "added" ? (
+          <>
+            <span className="animate-[hf-toast-in_220ms_ease-out] text-base" aria-hidden="true">✓</span>
+            Added to Cart
+          </>
+        ) : status === "error" ? (
+          <>Couldn't add item. Try again.</>
+        ) : (
+          <>
+            <span aria-hidden="true" className="text-base">+</span>
+            Add to Cart
+          </>
+        )}
+      </button>
+
+      <p
+        role="status"
+        aria-live="polite"
+        className={`mt-2 text-center text-xs font-medium transition-all duration-200 ${
+          status === "added"
+            ? "translate-y-0 text-[#168C87] opacity-100"
+            : status === "error"
+              ? "translate-y-0 text-red-600 opacity-100"
+              : "pointer-events-none h-0 translate-y-1 overflow-hidden opacity-0"
+        }`}
+      >
+        {status === "added"
+          ? `${product.name} was added to your cart.`
+          : status === "error"
+            ? "Please try adding this product again."
+            : ""}
+      </p>
+    </div>
   );
 }

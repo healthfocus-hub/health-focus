@@ -25,6 +25,8 @@ function formatMoney(amount: number, currency: string) {
 
 export default function CartPage() {
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [cartLoaded, setCartLoaded] = useState(false);
+  const [feedback, setFeedback] = useState("");
 
   useEffect(() => {
     function loadCart() {
@@ -33,6 +35,8 @@ export default function CartPage() {
         setCart(savedCart ? JSON.parse(savedCart) : []);
       } catch {
         setCart([]);
+      } finally {
+        setCartLoaded(true);
       }
     }
 
@@ -47,9 +51,15 @@ export default function CartPage() {
   }, []);
 
   function saveCart(updatedCart: CartItem[]) {
-    setCart(updatedCart);
-    localStorage.setItem("health-focus-cart", JSON.stringify(updatedCart));
-    window.dispatchEvent(new Event("cart-updated"));
+    try {
+      localStorage.setItem("health-focus-cart", JSON.stringify(updatedCart));
+      setCart(updatedCart);
+      window.dispatchEvent(new Event("cart-updated"));
+      return true;
+    } catch {
+      setFeedback("We couldn't update your cart. Please try again.");
+      return false;
+    }
   }
 
   function updateQuantity(id: string, change: number) {
@@ -59,11 +69,18 @@ export default function CartPage() {
         : item
     );
 
-    saveCart(updatedCart);
+    if (saveCart(updatedCart)) {
+      setFeedback("Cart updated successfully.");
+    }
   }
 
   function removeItem(id: string) {
-    saveCart(cart.filter((item) => item.id !== id));
+    const item = cart.find((product) => product.id === id);
+    if (!item) return;
+
+    if (saveCart(cart.filter((product) => product.id !== id))) {
+      setFeedback(`${item.name} removed from your cart.`);
+    }
   }
 
   const currencyTotals = useMemo(() => {
@@ -76,7 +93,6 @@ export default function CartPage() {
   }, [cart]);
 
   const currencies = Object.keys(currencyTotals);
-  const hasMixedCurrencies = currencies.length > 1;
 
   const totalItems = cart.reduce(
     (sum, item) => sum + item.quantity,
@@ -86,10 +102,9 @@ export default function CartPage() {
   return (
     <main className="min-h-screen bg-[#F7F4EC] px-4 pb-16 pt-6 sm:px-6 sm:pt-10">
       <div className="mx-auto max-w-6xl">
-        {/* Header */}
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#159B96]">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#25BDB8]">
               Health Focus
             </p>
             <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#111111] sm:text-4xl">
@@ -102,14 +117,30 @@ export default function CartPage() {
 
           <Link
             href="/"
-            className="inline-flex shrink-0 items-center justify-center rounded-full border border-[#25BDB8]/40 bg-white px-3 py-2.5 text-xs font-semibold text-[#111111] shadow-sm transition hover:border-[#25BDB8] hover:bg-[#E9FAF8] sm:px-5 sm:text-sm"
+            className="storefront-interactive inline-flex shrink-0 items-center justify-center rounded-full border border-[#25BDB8]/40 bg-white px-3 py-2.5 text-xs font-semibold text-[#111111] shadow-sm sm:px-5 sm:text-sm"
           >
             <span className="mr-1.5">←</span>
             Continue Shopping
           </Link>
         </div>
 
-        {cart.length === 0 ? (
+        {feedback && (
+          <p
+            role="status"
+            aria-live="polite"
+            className="storefront-toast mt-5 rounded-xl border border-[#25BDB8]/25 bg-white px-4 py-3 text-sm font-medium text-[#147F7B]"
+          >
+            {feedback}
+          </p>
+        )}
+
+        {!cartLoaded ? (
+          <div className="mt-8 space-y-4">
+            <div className="storefront-skeleton h-16 w-full" />
+            <div className="storefront-skeleton h-36 w-full" />
+            <div className="storefront-skeleton h-36 w-full" />
+          </div>
+        ) : cart.length === 0 ? (
           <div className="mx-auto mt-8 flex min-h-[320px] max-w-2xl flex-col items-center justify-center rounded-3xl border border-[#25BDB8]/15 bg-white px-6 py-12 text-center shadow-sm sm:mt-12">
             <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#E9FAF8] text-4xl">
               🛒
@@ -122,62 +153,61 @@ export default function CartPage() {
             </p>
             <Link
               href="/"
-              className="mt-7 inline-flex items-center justify-center rounded-full bg-[#25BDB8] px-8 py-3.5 text-sm font-bold text-[#111111] shadow-sm transition hover:bg-[#25F4EE]"
+              className="storefront-interactive mt-7 inline-flex items-center justify-center rounded-full bg-[#25BDB8] px-8 py-3.5 text-sm font-bold text-[#111111] shadow-sm hover:bg-[#25F4EE]"
             >
               Explore Products
             </Link>
           </div>
         ) : (
-          <div className="mt-8 grid items-start gap-6 min-[900px]:grid-cols-[minmax(0,1fr)_340px]">
-            {/* Cart Items */}
-            <section className="min-w-0 space-y-4">
-              <div className="flex items-center justify-between rounded-2xl border border-[#25BDB8]/15 bg-white px-5 py-4 shadow-sm">
-                <h2 className="font-bold text-[#111111]">
-                  Shopping Items
-                </h2>
-                <span className="rounded-full bg-[#E9FAF8] px-3 py-1.5 text-xs font-bold text-[#147F7B]">
-                  {totalItems} {totalItems === 1 ? "item" : "items"}
-                </span>
-              </div>
+          <>
+            <div className="mt-8 grid items-start gap-6 min-[900px]:grid-cols-[minmax(0,1fr)_340px]">
+              <section className="min-w-0 space-y-4">
+                <div className="flex items-center justify-between rounded-2xl border border-[#25BDB8]/15 bg-white px-5 py-4 shadow-sm">
+                  <h2 className="font-bold text-[#111111]">
+                    Shopping Items
+                  </h2>
+                  <span className="rounded-full bg-[#E9FAF8] px-3 py-1.5 text-xs font-bold text-[#147F7B]">
+                    {totalItems} {totalItems === 1 ? "item" : "items"}
+                  </span>
+                </div>
 
-              {cart.map((item) => (
-                <article
-                  key={item.id}
-                  className="overflow-hidden rounded-2xl border border-[#25BDB8]/15 bg-white p-4 shadow-sm transition hover:border-[#25BDB8]/40 hover:shadow-md sm:p-5"
-                >
-                  <div className="flex gap-3 sm:gap-5">
-                    {/* Product Image */}
-                    <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F7F4EC] sm:h-32 sm:w-32">
-                      {item.image_path ? (
-                        <img
-                          src={item.image_path}
-                          alt={item.name}
-                          className="h-full w-full object-contain p-2.5"
-                        />
-                      ) : (
-                        <span className="text-3xl">🌿</span>
-                      )}
-                    </div>
+                {cart.map((item) => (
+                  <article
+                    key={item.id}
+                    className="overflow-hidden rounded-2xl border border-[#25BDB8]/15 bg-white p-4 shadow-sm transition duration-200 hover:border-[#25BDB8]/40 hover:shadow-md sm:p-5"
+                  >
+                    <div className="flex gap-3 sm:gap-5">
+                      <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F7F4EC] sm:h-32 sm:w-32">
+                        {item.image_path ? (
+                          <img
+                            src={item.image_path}
+                            alt={item.name}
+                            className="h-full w-full object-contain p-2.5"
+                          />
+                        ) : (
+                          <span className="text-3xl">🌿</span>
+                        )}
+                      </div>
 
-                    {/* Product Details */}
-                    <div className="min-w-0 flex-1">
-                      <h3 className="line-clamp-2 text-sm font-bold leading-5 text-[#111111] sm:text-base">
-                        {item.name}
-                      </h3>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="line-clamp-2 text-sm font-bold leading-5 text-[#111111] sm:text-base">
+                          {item.name}
+                        </h3>
 
-                      <p className="mt-1.5 text-sm font-semibold text-[#159B96]">
-                        {formatMoney(item.price, item.currency)}
-                        <span className="font-normal text-gray-400"> / each</span>
-                      </p>
+                        <p className="mt-1.5 text-sm font-semibold text-[#25BDB8]">
+                          {formatMoney(item.price, item.currency)}
+                          <span className="font-normal text-gray-400">
+                            {" "} / each
+                          </span>
+                        </p>
 
-                      <div className="mt-4 flex flex-wrap items-center gap-2">
-                        <div className="inline-flex items-center rounded-full border border-[#25BDB8]/30 bg-[#F7F4EC] p-1">
+                        <div className="mt-4 inline-flex items-center rounded-full border border-[#25BDB8]/30 bg-[#F7F4EC] p-1">
                           <button
                             type="button"
                             onClick={() => updateQuantity(item.id, -1)}
                             disabled={item.quantity <= 1}
-                            aria-label="Decrease quantity"
-                            className="flex h-8 w-8 items-center justify-center rounded-full text-lg font-semibold text-[#111111] transition hover:bg-[#25F4EE] disabled:cursor-not-allowed disabled:opacity-35"
+                            aria-label={`Decrease quantity of ${item.name}`}
+                            className="storefront-interactive flex h-8 w-8 items-center justify-center rounded-full text-lg font-semibold text-[#111111] hover:bg-[#25F4EE] disabled:cursor-not-allowed disabled:opacity-35"
                           >
                             −
                           </button>
@@ -189,105 +219,96 @@ export default function CartPage() {
                           <button
                             type="button"
                             onClick={() => updateQuantity(item.id, 1)}
-                            aria-label="Increase quantity"
-                            className="flex h-8 w-8 items-center justify-center rounded-full text-lg font-semibold text-[#111111] transition hover:bg-[#25F4EE]"
+                            aria-label={`Increase quantity of ${item.name}`}
+                            className="storefront-interactive flex h-8 w-8 items-center justify-center rounded-full text-lg font-semibold text-[#111111] hover:bg-[#25F4EE]"
                           >
                             +
                           </button>
                         </div>
                       </div>
                     </div>
-                  </div>
 
-                  {/* Item Footer */}
-                  <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3">
-                    <button
-                      type="button"
-                      onClick={() => removeItem(item.id)}
-                      className="inline-flex items-center gap-1.5 rounded-full px-2 py-1.5 text-xs font-semibold text-red-500 transition hover:bg-red-50 hover:text-red-700"
-                    >
-                      <span aria-hidden="true">×</span>
-                      Remove item
-                    </button>
+                    <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3">
+                      <button
+                        type="button"
+                        onClick={() => removeItem(item.id)}
+                        className="storefront-interactive inline-flex items-center gap-1.5 rounded-full px-2 py-1.5 text-xs font-semibold text-red-500 hover:bg-red-50 hover:text-red-700"
+                      >
+                        <span aria-hidden="true">×</span>
+                        Remove item
+                      </button>
 
-                    <div className="text-right">
-                      <p className="text-[10px] font-medium uppercase tracking-wider text-gray-400">
-                        Subtotal
-                      </p>
-                      <p className="mt-0.5 text-base font-bold text-[#111111]">
-                        {formatMoney(
-                          item.price * item.quantity,
-                          item.currency
-                        )}
-                      </p>
+                      <div className="text-right">
+                        <p className="text-[10px] font-medium uppercase tracking-wider text-gray-400">
+                          Subtotal
+                        </p>
+                        <p className="mt-0.5 text-base font-bold text-[#111111]">
+                          {formatMoney(
+                            item.price * item.quantity,
+                            item.currency
+                          )}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                </article>
-              ))}
-            </section>
+                  </article>
+                ))}
+              </section>
 
-            {/* Order Summary */}
-            <aside className="h-fit rounded-2xl border border-[#25BDB8]/20 bg-white p-5 shadow-sm sm:p-6 min-[900px]:sticky min-[900px]:top-6">
-              <div className="flex items-center justify-between">
+              <aside className="rounded-2xl border border-[#25BDB8]/20 bg-white p-5 shadow-sm min-[900px]:sticky min-[900px]:top-6">
                 <h2 className="text-lg font-bold text-[#111111]">
                   Order Summary
                 </h2>
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#E9FAF8] text-lg">
-                  🧾
-                </span>
-              </div>
 
-              <div className="mt-6 space-y-4">
-                <div className="flex justify-between text-sm text-gray-500">
-                  <span>Total items</span>
+                <div className="mt-5 flex items-center justify-between border-b border-gray-100 pb-4 text-sm">
+                  <span className="text-gray-500">Total items</span>
                   <span className="font-semibold text-[#111111]">
                     {totalItems}
                   </span>
                 </div>
 
-                <div className="h-px bg-gray-100" />
+                <div className="space-y-3 py-4">
+                  {currencies.map((currency) => (
+                    <div
+                      key={currency}
+                      className="flex items-center justify-between gap-3 text-sm"
+                    >
+                      <span className="text-gray-500">
+                        Total ({currency})
+                      </span>
+                      <span className="font-bold text-[#111111]">
+                        {formatMoney(currencyTotals[currency], currency)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
 
-                {Object.entries(currencyTotals).map(([currency, amount]) => (
-                  <div
-                    key={currency}
-                    className="flex items-center justify-between gap-3"
-                  >
-                    <span className="text-sm font-semibold text-gray-600">
-                      Total ({currency})
-                    </span>
-                    <span className="text-xl font-bold tracking-tight text-[#159B96]">
-                      {formatMoney(amount, currency)}
-                    </span>
-                  </div>
-                ))}
-              </div>
+                {currencies.length > 1 && (
+                  <p className="mb-4 rounded-xl bg-[#F7F4EC] p-3 text-xs leading-5 text-gray-600">
+                    Your cart contains different currencies. Each total is shown separately.
+                  </p>
+                )}
 
-              {hasMixedCurrencies && (
-                <p className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-800">
-                  Your cart contains different currencies. Please keep products in one currency per order before checkout.
+                <Link
+                  href="/checkout"
+                  className="storefront-interactive flex w-full items-center justify-center gap-2 rounded-full bg-[#25BDB8] px-5 py-4 text-sm font-bold text-[#111111] shadow-sm hover:bg-[#25F4EE]"
+                >
+                  Proceed to Checkout
+                  <span aria-hidden="true">→</span>
+                </Link>
+
+                <p className="mt-4 text-center text-xs leading-5 text-gray-400">
+                  Your order details will be reviewed at checkout.
                 </p>
-              )}
 
-              <button
-                type="button"
-                disabled={hasMixedCurrencies}
-                onClick={() => {
-                  window.location.href = "/checkout";
-                }}
-                className="mt-7 w-full rounded-full bg-[#25BDB8] px-6 py-4 text-sm font-bold text-[#111111] shadow-sm transition hover:bg-[#25F4EE] hover:shadow-md active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                Proceed to Checkout
-                <span className="ml-2">→</span>
-              </button>
-
-              <div className="mt-5 flex items-start justify-center gap-2 border-t border-gray-100 pt-4">
-                <span className="text-[#159B96]">✓</span>
-                <p className="text-center text-xs leading-5 text-gray-400">
-                  Your order will be reviewed before confirmation.
-                </p>
-              </div>
-            </aside>
-          </div>
+                <Link
+                  href="/"
+                  className="storefront-interactive mt-3 flex w-full items-center justify-center rounded-full border border-[#25BDB8]/30 px-5 py-3 text-sm font-semibold text-[#147F7B] hover:bg-[#E9FAF8]"
+                >
+                  Continue Shopping
+                </Link>
+              </aside>
+            </div>
+          </>
         )}
       </div>
     </main>

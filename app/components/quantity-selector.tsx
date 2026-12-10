@@ -2,43 +2,38 @@
 
 type Props = {
   quantity: number;
-    onChange: (quantity: number) => void;
-    };
+  onChange: (quantity: number) => void;
+};
 
-    export default function QuantitySelector({
-      quantity,
-        onChange,
-        }: Props) {
-          function decrease() {
-              onChange(Math.max(1, quantity - 1));
-                }
+export default function QuantitySelector({ quantity, onChange }: Props) {
+  return (
+    <div className="inline-flex items-center overflow-hidden rounded-full border border-[#BFEDEA] bg-white shadow-sm">
+      <button
+        type="button"
+        onClick={() => onChange(Math.max(1, quantity - 1))}
+        disabled={quantity <= 1}
+        className="storefront-interactive flex h-12 w-12 items-center justify-center text-xl font-medium text-[#111111] hover:bg-[#E9FAF8] disabled:opacity-30"
+        aria-label="Decrease quantity"
+      >
+        −
+      </button>
 
-                  function increase() {
-                      onChange(quantity + 1);
-                        }
+      <span
+        className="min-w-12 text-center text-sm font-bold tabular-nums text-black"
+        aria-live="polite"
+        aria-label={`Quantity ${quantity}`}
+      >
+        {quantity}
+      </span>
 
-                          return (
-                              <div className="inline-flex items-center overflow-hidden rounded-full border border-gray-300 bg-white">
-                                    <button
-                                            onClick={decrease}
-                                                    disabled={quantity <= 1}
-                                                            className="flex h-12 w-12 items-center justify-center text-xl font-medium transition hover:bg-gray-100 disabled:opacity-30"
-                                                                    aria-label="Decrease quantity"
-                                                                          >
-                                                                                  −
-                                                                                        </button>
-
-                                                                                              <span className="min-w-12 text-center text-sm font-semibold text-black">
-                                                                                                      {quantity}
-                                                                                                            </span>
-
-                                                                                                                  <button
-                                                                                                                          onClick={increase}
-                                                                                                                                  className="flex h-12 w-12 items-center justify-center text-xl font-medium transition hover:bg-gray-100"
-                                                                                                                                          aria-label="Increase quantity"
-                                                                                                                                                >
-                                                                                                                                                        +
-                                                                                                                                                              </button>
-                                                                                                                                                                  </div>
-                                                                                                                                                                    );
-                                                                                                                                                                    }
+      <button
+        type="button"
+        onClick={() => onChange(quantity + 1)}
+        className="storefront-interactive flex h-12 w-12 items-center justify-center text-xl font-medium text-[#111111] hover:bg-[#E9FAF8]"
+        aria-label="Increase quantity"
+      >
+        +
+      </button>
+    </div>
+  );
+}
