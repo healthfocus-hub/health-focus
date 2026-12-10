@@ -27,7 +27,7 @@ export default function AddToCartButton({ product, quantity }: Props) {
 
     try {
       // Keep the loading feedback visible long enough to be noticed.
-      await new Promise((resolve) => window.setTimeout(resolve, 250));
+      await new Promise((resolve) => window.setTimeout(resolve, 700));
 
       const savedCart = localStorage.getItem("health-focus-cart");
       const cart = savedCart ? JSON.parse(savedCart) : [];
