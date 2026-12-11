@@ -649,9 +649,17 @@ export default function CheckoutPage() {
                     !paymentMethod ||
                     availableMethods.length === 0
                   }
-                  className="w-full rounded-full bg-[#25BDB8] px-5 py-3 text-sm font-bold text-[#111111] shadow-sm transition hover:bg-[#25F4EE] disabled:cursor-not-allowed disabled:opacity-40"
+                  aria-busy={isSubmitting}
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-[#25BDB8] px-5 py-3 text-sm font-bold text-[#111111] shadow-sm transition hover:bg-[#25F4EE] disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  {isSubmitting ? "Submitting Order..." : "Place Order"}
+                  {isSubmitting ? (
+                    <>
+                      <span className="storefront-spinner" aria-hidden="true" />
+                      Submitting Order...
+                    </>
+                  ) : (
+                    "Place Order"
+                  )}
                 </button>
 
                 <p className="text-center text-[11px] text-gray-400">

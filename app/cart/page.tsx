@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 
 type CartItem = {
   id: string;
@@ -24,6 +25,8 @@ function formatMoney(amount: number, currency: string) {
 }
 
 export default function CartPage() {
+  const router = useRouter();
+  const [isNavigating, startNavigation] = useTransition();
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartLoaded, setCartLoaded] = useState(false);
   const [feedback, setFeedback] = useState("");
@@ -288,13 +291,29 @@ export default function CartPage() {
                   </p>
                 )}
 
-                <Link
-                  href="/checkout"
-                  className="storefront-interactive flex w-full items-center justify-center gap-2 rounded-full bg-[#25BDB8] px-5 py-4 text-sm font-bold text-[#111111] shadow-sm hover:bg-[#25F4EE]"
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!isNavigating) {
+                      startNavigation(() => router.push("/checkout"));
+                    }
+                  }}
+                  disabled={isNavigating}
+                  aria-busy={isNavigating}
+                  className="storefront-interactive flex w-full items-center justify-center gap-2 rounded-full bg-[#25BDB8] px-5 py-4 text-sm font-bold text-[#111111] shadow-sm hover:bg-[#25F4EE] disabled:cursor-wait disabled:opacity-70"
                 >
-                  Proceed to Checkout
-                  <span aria-hidden="true">→</span>
-                </Link>
+                  {isNavigating ? (
+                    <>
+                      <span className="storefront-spinner" aria-hidden="true" />
+                      Opening Checkout...
+                    </>
+                  ) : (
+                    <>
+                      Proceed to Checkout
+                      <span aria-hidden="true">→</span>
+                    </>
+                  )}
+                </button>
 
                 <p className="mt-4 text-center text-xs leading-5 text-gray-400">
                   Your order details will be reviewed at checkout.
