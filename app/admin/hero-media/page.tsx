@@ -38,6 +38,7 @@ export default function HeroMediaPage() {
   const [loading, setLoading] = useState(true);
   const [authorized, setAuthorized] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [busyAction, setBusyAction] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [media, setMedia] = useState<HeroMediaUploadResult | null>(null);
   const [message, setMessage] = useState("");
@@ -80,8 +81,8 @@ export default function HeroMediaPage() {
     await loadBanners();
   }
 
-  async function loadBanners() {
-    setLoading(true);
+  async function loadBanners(showLoading = true) {
+    if (showLoading) setLoading(true);
 
     const { data, error: loadError } = await supabase
       .from("banners")
@@ -94,7 +95,7 @@ export default function HeroMediaPage() {
       setBanners((data || []) as Banner[]);
     }
 
-    setLoading(false);
+    if (showLoading) setLoading(false);
   }
 
   function resetForm() {
@@ -192,88 +193,113 @@ export default function HeroMediaPage() {
   }
 
   async function deleteBanner(banner: Banner) {
+    if (busyAction) return;
+
     const confirmed = window.confirm(
       `Delete "${banner.title}"? This cannot be undone.`
     );
 
     if (!confirmed) return;
 
+    setBusyAction(`${banner.id}:delete`);
     setError("");
     setMessage("");
 
-    const { error: deleteError } = await supabase
-      .from("banners")
-      .delete()
-      .eq("id", banner.id);
-
-    if (deleteError) {
-      setError(deleteError.message);
-      return;
-    }
-
-    if (banner.media_asset_id) {
-      await supabase
-        .from("media_assets")
+    try {
+      const { error: deleteError } = await supabase
+        .from("banners")
         .delete()
-        .eq("id", banner.media_asset_id);
+        .eq("id", banner.id);
 
-      if (banner.media_assets?.storage_path) {
-        await supabase.storage
-          .from(banner.media_assets.storage_bucket)
-          .remove([banner.media_assets.storage_path]);
+      if (deleteError) throw deleteError;
+
+      if (banner.media_asset_id) {
+        const { error: assetError } = await supabase
+          .from("media_assets")
+          .delete()
+          .eq("id", banner.media_asset_id);
+
+        if (assetError) throw assetError;
+
+        if (banner.media_assets?.storage_path) {
+          const { error: storageError } = await supabase.storage
+            .from(banner.media_assets.storage_bucket)
+            .remove([banner.media_assets.storage_path]);
+
+          if (storageError) throw storageError;
+        }
       }
+
+      setMessage("Hero slide deleted successfully.");
+      if (editingId === banner.id) resetForm();
+      await loadBanners(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to delete hero slide.");
+    } finally {
+      setBusyAction(null);
     }
-
-    setMessage("Hero slide deleted successfully.");
-
-    if (editingId === banner.id) resetForm();
-
-    await loadBanners();
   }
 
   async function moveBanner(banner: Banner, direction: -1 | 1) {
+    if (busyAction) return;
+
     const index = banners.findIndex((item) => item.id === banner.id);
     const target = banners[index + direction];
 
     if (!target) return;
 
-    const firstOrder = target.sort_order;
-    const secondOrder = banner.sort_order;
+    setBusyAction(`${banner.id}:move`);
+    setError("");
 
-    const { error: firstError } = await supabase
-      .from("banners")
-      .update({ sort_order: firstOrder })
-      .eq("id", banner.id);
+    try {
+      const firstOrder = target.sort_order;
+      const secondOrder = banner.sort_order;
 
-    const { error: secondError } = await supabase
-      .from("banners")
-      .update({ sort_order: secondOrder })
-      .eq("id", target.id);
+      const { error: firstError } = await supabase
+        .from("banners")
+        .update({ sort_order: firstOrder })
+        .eq("id", banner.id);
 
-    if (firstError || secondError) {
-      setError(
-        firstError?.message ||
-          secondError?.message ||
-          "Could not reorder slides."
-      );
-      return;
+      if (firstError) throw firstError;
+
+      const { error: secondError } = await supabase
+        .from("banners")
+        .update({ sort_order: secondOrder })
+        .eq("id", target.id);
+
+      if (secondError) throw secondError;
+
+      await loadBanners(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not reorder slides.");
+      await loadBanners(false);
+    } finally {
+      setBusyAction(null);
     }
-
-    await loadBanners();
   }
 
   async function togglePublished(banner: Banner) {
-    const { error: updateError } = await supabase
-      .from("banners")
-      .update({ is_active: !banner.is_active })
-      .eq("id", banner.id);
+    if (busyAction) return;
 
-    if (updateError) {
-      setError(updateError.message);
-      return;
+    setBusyAction(`${banner.id}:publish`);
+    setError("");
+    setMessage("");
+
+    try {
+      const { error: updateError } = await supabase
+        .from("banners")
+        .update({ is_active: !banner.is_active })
+        .eq("id", banner.id);
+
+      if (updateError) throw updateError;
+
+      setMessage(banner.is_active ? "Hero slide unpublished." : "Hero slide published.");
+      await loadBanners(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to update hero slide.");
+    } finally {
+      setBusyAction(null);
     }
-
-    await loadBanners();
   }
 
   if (loading) {
@@ -596,28 +622,32 @@ export default function HeroMediaPage() {
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
-                      disabled={index === 0}
+                      disabled={index === 0 || busyAction !== null}
+                      aria-busy={busyAction === `${banner.id}:move`}
                       onClick={() => moveBanner(banner, -1)}
                       className="rounded-lg border border-[#25BDB8]/30 px-3 py-2 text-xs transition hover:bg-[#25F4EE]/20 disabled:opacity-30"
                     >
-                      Move Up
+                      {busyAction === `${banner.id}:move` ? "Moving..." : "Move Up"}
                     </button>
 
                     <button
                       type="button"
-                      disabled={index === banners.length - 1}
+                      disabled={index === banners.length - 1 || busyAction !== null}
+                      aria-busy={busyAction === `${banner.id}:move`}
                       onClick={() => moveBanner(banner, 1)}
                       className="rounded-lg border border-[#25BDB8]/30 px-3 py-2 text-xs transition hover:bg-[#25F4EE]/20 disabled:opacity-30"
                     >
-                      Move Down
+                      {busyAction === `${banner.id}:move` ? "Moving..." : "Move Down"}
                     </button>
 
                     <button
                       type="button"
                       onClick={() => togglePublished(banner)}
-                      className="rounded-lg border border-[#25BDB8]/30 px-3 py-2 text-xs transition hover:bg-[#25F4EE]/20"
+                      disabled={busyAction !== null}
+                      aria-busy={busyAction === `${banner.id}:publish`}
+                      className="rounded-lg border border-[#25BDB8]/30 px-3 py-2 text-xs transition hover:bg-[#25F4EE]/20 disabled:opacity-50"
                     >
-                      {banner.is_active ? "Unpublish" : "Publish"}
+                      {busyAction === `${banner.id}:publish` ? "Updating..." : banner.is_active ? "Unpublish" : "Publish"}
                     </button>
 
                     <button
@@ -631,9 +661,11 @@ export default function HeroMediaPage() {
                     <button
                       type="button"
                       onClick={() => deleteBanner(banner)}
-                      className="rounded-lg border border-red-200 px-3 py-2 text-xs text-red-600 transition hover:bg-red-50"
+                      disabled={busyAction !== null}
+                      aria-busy={busyAction === `${banner.id}:delete`}
+                      className="rounded-lg border border-red-200 px-3 py-2 text-xs text-red-600 transition hover:bg-red-50 disabled:opacity-50"
                     >
-                      Delete
+                      {busyAction === `${banner.id}:delete` ? "Deleting..." : "Delete"}
                     </button>
                   </div>
                 </div>

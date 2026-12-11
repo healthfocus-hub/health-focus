@@ -59,6 +59,7 @@ export default function VerticalVideoManager() {
   const [selectedUpNext, setSelectedUpNext] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [busyAction, setBusyAction] = useState<string | null>(null);
   const [authorized, setAuthorized] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -168,6 +169,9 @@ export default function VerticalVideoManager() {
   }
 
   async function editVideo(video: Video) {
+    if (busyAction) return;
+
+    setBusyAction(`edit:${video.id}`);
     setEditingId(video.id);
     setForm({
       title: video.title,
@@ -186,36 +190,42 @@ export default function VerticalVideoManager() {
     setMessage("");
     setError("");
 
-    const [productLinks, videoLinks] = await Promise.all([
-      supabase
-        .from("video_related_products")
-        .select("product_id")
-        .eq("video_id", video.id)
-        .order("sort_order", { ascending: true }),
+    try {
+      const [productLinks, videoLinks] = await Promise.all([
+        supabase
+          .from("video_related_products")
+          .select("product_id")
+          .eq("video_id", video.id)
+          .order("sort_order", { ascending: true }),
 
-      supabase
-        .from("video_up_next")
-        .select("next_video_id")
-        .eq("video_id", video.id)
-        .order("sort_order", { ascending: true }),
-    ]);
+        supabase
+          .from("video_up_next")
+          .select("next_video_id")
+          .eq("video_id", video.id)
+          .order("sort_order", { ascending: true }),
+      ]);
 
-    if (productLinks.error || videoLinks.error) {
-      setError(
-        productLinks.error?.message ||
-          videoLinks.error?.message ||
-          "Could not load the video selections."
-      );
-    } else {
+      if (productLinks.error || videoLinks.error) {
+        throw new Error(
+          productLinks.error?.message ||
+            videoLinks.error?.message ||
+            "Could not load the video selections."
+        );
+      }
+
       setSelectedProducts(
         (productLinks.data || []).map((item) => item.product_id)
       );
       setSelectedUpNext(
         (videoLinks.data || []).map((item) => item.next_video_id)
       );
-    }
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load video selections.");
+    } finally {
+      setBusyAction(null);
+    }
   }
 
   async function uploadVideo(selectedFile: File) {
@@ -426,79 +436,99 @@ export default function VerticalVideoManager() {
   }
 
   async function changeStatus(id: string, status: string) {
+    if (busyAction) return;
+
+    setBusyAction(`${id}:status`);
     setError("");
     setMessage("");
 
-    const { error: updateError } = await supabase
-      .from("videos")
-      .update({ status, updated_at: new Date().toISOString() })
-      .eq("id", id);
+    try {
+      const { error: updateError } = await supabase
+        .from("videos")
+        .update({ status, updated_at: new Date().toISOString() })
+        .eq("id", id);
 
-    if (updateError) {
-      setError(updateError.message);
-      return;
+      if (updateError) throw updateError;
+
+      setMessage(`Video status changed to ${status}.`);
+      await loadVideos();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to update video status.");
+    } finally {
+      setBusyAction(null);
     }
-
-    setMessage(`Video status changed to ${status}.`);
-    await loadVideos();
   }
 
   async function deleteVideo(video: Video) {
+    if (busyAction) return;
     if (!window.confirm(`Delete "${video.title}" permanently?`)) return;
 
+    setBusyAction(`${video.id}:delete`);
     setError("");
     setMessage("");
 
-    const { error: deleteError } = await supabase
-      .from("videos")
-      .delete()
-      .eq("id", video.id);
+    try {
+      const { error: deleteError } = await supabase
+        .from("videos")
+        .delete()
+        .eq("id", video.id);
 
-    if (deleteError) {
-      setError(deleteError.message);
-      return;
+      if (deleteError) throw deleteError;
+
+      const { error: storageError } = await supabase.storage
+        .from(BUCKET)
+        .remove([video.video_path]);
+
+      if (storageError) {
+        setError(`Video record deleted, but its stored file could not be removed: ${storageError.message}`);
+      }
+
+      setMessage("Video deleted successfully.");
+      if (editingId === video.id) resetForm();
+      await loadVideos();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to delete video.");
+    } finally {
+      setBusyAction(null);
     }
-
-    await supabase.storage.from(BUCKET).remove([video.video_path]);
-
-    setMessage("Video deleted successfully.");
-    if (editingId === video.id) resetForm();
-    await loadVideos();
   }
 
   async function moveVideo(video: Video, direction: -1 | 1) {
+    if (busyAction) return;
+
     const index = videos.findIndex((item) => item.id === video.id);
     const other = videos[index + direction];
 
     if (!other) return;
 
+    setBusyAction(`${video.id}:move`);
     setError("");
 
-    const firstOrder = video.sort_order;
-    const secondOrder = other.sort_order;
+    try {
+      const firstOrder = video.sort_order;
+      const secondOrder = other.sort_order;
 
-    const firstUpdate = await supabase
-      .from("videos")
-      .update({ sort_order: secondOrder })
-      .eq("id", video.id);
+      const firstUpdate = await supabase
+        .from("videos")
+        .update({ sort_order: secondOrder })
+        .eq("id", video.id);
 
-    if (firstUpdate.error) {
-      setError(firstUpdate.error.message);
-      return;
-    }
+      if (firstUpdate.error) throw firstUpdate.error;
 
-    const secondUpdate = await supabase
-      .from("videos")
-      .update({ sort_order: firstOrder })
-      .eq("id", other.id);
+      const secondUpdate = await supabase
+        .from("videos")
+        .update({ sort_order: firstOrder })
+        .eq("id", other.id);
 
-    if (secondUpdate.error) {
-      setError(secondUpdate.error.message);
+      if (secondUpdate.error) throw secondUpdate.error;
+
       await loadVideos();
-      return;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not reorder videos.");
+      await loadVideos();
+    } finally {
+      setBusyAction(null);
     }
-
-    await loadVideos();
   }
 
   const availableUpNext = videos.filter(
@@ -1143,61 +1173,73 @@ export default function VerticalVideoManager() {
                       <button
                         type="button"
                         onClick={() => editVideo(video)}
-                        className="rounded-full border border-gray-200 px-3 py-2 text-xs font-medium hover:border-[#25BDB8]"
+                        disabled={busyAction !== null}
+                        aria-busy={busyAction === `edit:${video.id}`}
+                        className="rounded-full border border-gray-200 px-3 py-2 text-xs font-medium hover:border-[#25BDB8] disabled:opacity-50"
                       >
-                        Edit
+                        {busyAction === `edit:${video.id}` ? "Loading..." : "Edit"}
                       </button>
 
                       <button
                         type="button"
-                        disabled={index === 0}
+                        disabled={index === 0 || busyAction !== null}
+                        aria-busy={busyAction === `${video.id}:move`}
                         onClick={() => moveVideo(video, -1)}
                         className="rounded-full border border-gray-200 px-3 py-2 text-xs font-medium disabled:opacity-30"
                       >
-                        Move up
+                        {busyAction === `${video.id}:move` ? "Moving..." : "Move up"}
                       </button>
 
                       <button
                         type="button"
-                        disabled={index === videos.length - 1}
+                        disabled={index === videos.length - 1 || busyAction !== null}
+                        aria-busy={busyAction === `${video.id}:move`}
                         onClick={() => moveVideo(video, 1)}
                         className="rounded-full border border-gray-200 px-3 py-2 text-xs font-medium disabled:opacity-30"
                       >
-                        Move down
+                        {busyAction === `${video.id}:move` ? "Moving..." : "Move down"}
                       </button>
 
                       {video.status !== "published" ? (
                         <button
                           type="button"
                           onClick={() => changeStatus(video.id, "published")}
-                          className="rounded-full bg-[#25BDB8]/15 px-3 py-2 text-xs font-semibold text-[#25BDB8]"
+                          disabled={busyAction !== null}
+                          aria-busy={busyAction === `${video.id}:status`}
+                          className="rounded-full bg-[#25BDB8]/15 px-3 py-2 text-xs font-semibold text-[#25BDB8] disabled:opacity-50"
                         >
-                          Publish
+                          {busyAction === `${video.id}:status` ? "Updating..." : "Publish"}
                         </button>
                       ) : (
                         <button
                           type="button"
                           onClick={() => changeStatus(video.id, "hidden")}
-                          className="rounded-full bg-gray-100 px-3 py-2 text-xs font-medium"
+                          disabled={busyAction !== null}
+                          aria-busy={busyAction === `${video.id}:status`}
+                          className="rounded-full bg-gray-100 px-3 py-2 text-xs font-medium disabled:opacity-50"
                         >
-                          Hide
+                          {busyAction === `${video.id}:status` ? "Updating..." : "Hide"}
                         </button>
                       )}
 
                       <button
                         type="button"
                         onClick={() => changeStatus(video.id, "archived")}
-                        className="rounded-full border border-gray-200 px-3 py-2 text-xs font-medium"
+                        disabled={busyAction !== null}
+                        aria-busy={busyAction === `${video.id}:status`}
+                        className="rounded-full border border-gray-200 px-3 py-2 text-xs font-medium disabled:opacity-50"
                       >
-                        Archive
+                        {busyAction === `${video.id}:status` ? "Updating..." : "Archive"}
                       </button>
 
                       <button
                         type="button"
                         onClick={() => deleteVideo(video)}
-                        className="rounded-full border border-red-100 px-3 py-2 text-xs font-medium text-red-600"
+                        disabled={busyAction !== null}
+                        aria-busy={busyAction === `${video.id}:delete`}
+                        className="rounded-full border border-red-100 px-3 py-2 text-xs font-medium text-red-600 disabled:opacity-50"
                       >
-                        Delete
+                        {busyAction === `${video.id}:delete` ? "Deleting..." : "Delete"}
                       </button>
                     </div>
                   </div>

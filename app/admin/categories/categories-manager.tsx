@@ -21,6 +21,7 @@ export default function CategoriesManager({
   const [seoDescription, setSeoDescription] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -123,6 +124,8 @@ export default function CategoriesManager({
   }
 
   async function handleDelete(category: Category) {
+    if (deletingId) return;
+
     if (category.product_count > 0) {
       setError(
         "This category contains products. Move or remove those products before deleting it."
@@ -137,6 +140,7 @@ export default function CategoriesManager({
 
     if (!confirmed) return;
 
+    setDeletingId(category.id);
     setError("");
     setSuccess("");
 
@@ -168,6 +172,8 @@ export default function CategoriesManager({
       setError(
         err instanceof Error ? err.message : "Something went wrong."
       );
+    } finally {
+      setDeletingId(null);
     }
   }
 
@@ -335,10 +341,11 @@ export default function CategoriesManager({
                   <button
                     type="button"
                     onClick={() => handleDelete(category)}
-                    disabled={category.product_count > 0}
+                    disabled={category.product_count > 0 || deletingId !== null}
+                    aria-busy={deletingId === category.id}
                     className="rounded-xl border border-red-200 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
                   >
-                    Delete
+                    {deletingId === category.id ? "Deleting..." : "Delete"}
                   </button>
                 </div>
               </div>

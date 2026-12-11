@@ -72,6 +72,8 @@ function VideoCard({
   const [visitorId, setVisitorId] = useState("");
   const [liked, setLiked] = useState(false);
   const [likes, setLikes] = useState(0);
+  const [likeSending, setLikeSending] = useState(false);
+  const likeRequestInFlight = useRef(false);
   const [views, setViews] = useState(0);
   const [shares, setShares] = useState(0);
   const [comments, setComments] = useState<VideoComment[]>([]);
@@ -146,7 +148,10 @@ function VideoCard({
   }, [active, visitorId, video.id]);
 
   async function toggleLike() {
-    if (!visitorId) return;
+    if (!visitorId || likeRequestInFlight.current) return;
+
+    likeRequestInFlight.current = true;
+    setLikeSending(true);
 
     const nextLiked = !liked;
     setLiked(nextLiked);
@@ -171,6 +176,9 @@ function VideoCard({
     } catch {
       setLiked(!nextLiked);
       setLikes((count) => Math.max(0, count + (nextLiked ? -1 : 1)));
+    } finally {
+      likeRequestInFlight.current = false;
+      setLikeSending(false);
     }
   }
 
@@ -793,8 +801,10 @@ function VideoCard({
         <button
           type="button"
           onClick={toggleLike}
+          disabled={!visitorId || likeSending}
+          aria-busy={likeSending}
           aria-label={liked ? "Unlike video" : "Like video"}
-          className="flex flex-col items-center gap-1 transition active:scale-90"
+          className="flex flex-col items-center gap-1 transition active:scale-90 disabled:opacity-70"
         >
           <svg viewBox="0 0 24 24" className={`h-7 w-7 drop-shadow-md transition ${liked ? "fill-[#25F4EE] stroke-[#25F4EE]" : "fill-none stroke-white"}`} strokeWidth="1.8">
             <path d="M20.8 8.7c0 4.1-8.8 10-8.8 10s-8.8-5.9-8.8-10a4.7 4.7 0 0 1 8.8-2.3 4.7 4.7 0 0 1 8.8 2.3Z" />
