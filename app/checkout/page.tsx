@@ -650,7 +650,7 @@ export default function CheckoutPage() {
                     availableMethods.length === 0
                   }
                   aria-busy={isSubmitting}
-                  className="flex w-full items-center justify-center gap-2 rounded-full bg-[#25BDB8] px-5 py-3 text-sm font-bold text-[#111111] shadow-sm transition hover:bg-[#25F4EE] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-[#25BDB8] px-5 py-2 text-sm font-bold text-[#111111] shadow-sm transition hover:bg-[#25F4EE] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {isSubmitting ? (
                     <>

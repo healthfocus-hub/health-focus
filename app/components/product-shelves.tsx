@@ -25,9 +25,11 @@ type Category = {
 export default function ProductShelves({
   categories,
   products,
+  layout = "grid",
 }: {
   categories: Category[];
   products: Product[];
+  layout?: "grid" | "horizontal";
 }) {
   if (products.length === 0) {
     return (
@@ -41,6 +43,7 @@ export default function ProductShelves({
 
   const showCollectionHeading = categories.length > 1;
   const isCategoryPage = categories.length === 1;
+  const isHorizontal = layout === "horizontal";
 
   return (
     <div className="space-y-8 pb-8 sm:space-y-12 sm:pb-10">
@@ -73,14 +76,22 @@ export default function ProductShelves({
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
+            <div
+              className={
+                isHorizontal
+                  ? "flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-4 sm:gap-4"
+                  : "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5"
+              }
+            >
               {categoryProducts.map((product) => (
                 <article
                   key={product.id}
                   className={`group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#25BDB8]/20 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[#25BDB8]/60 hover:shadow-md focus-within:border-[#25BDB8] focus-within:ring-2 focus-within:ring-[#25BDB8]/30 motion-reduce:transition-none ${
-                    hasSingleProduct
-                      ? "col-span-2 w-full max-w-[420px] sm:col-span-2"
-                      : "w-full"
+                    isHorizontal
+                      ? "w-[170px] shrink-0 snap-start sm:w-[210px] lg:w-[230px]"
+                      : hasSingleProduct
+                        ? "col-span-2 w-full max-w-[420px] sm:col-span-2"
+                        : "w-full"
                   }`}
                 >
                   <Link
@@ -96,7 +107,11 @@ export default function ProductShelves({
                           loading="lazy"
                           decoding="async"
                           draggable={false}
-                          sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, (max-width: 1279px) 25vw, 20vw"
+                          sizes={
+                            isHorizontal
+                              ? "(max-width: 639px) 170px, (max-width: 1023px) 210px, 230px"
+                              : "(max-width: 639px) 50vw, (max-width: 1023px) 33vw, (max-width: 1279px) 25vw, 20vw"
+                          }
                           className="h-full w-full object-contain p-3 transition-transform duration-300 group-hover:scale-[1.04] sm:p-4 motion-reduce:transition-none"
                         />
                       ) : (

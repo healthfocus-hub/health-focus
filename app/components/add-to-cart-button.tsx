@@ -65,7 +65,7 @@ export default function AddToCartButton({ product, quantity }: Props) {
         disabled={status === "loading"}
         aria-live="polite"
         aria-busy={status === "loading"}
-        className={`storefront-interactive flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition-all duration-200 disabled:cursor-wait sm:text-sm ${
+        className={`storefront-interactive flex min-h-9 w-full items-center justify-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold transition-all duration-200 disabled:cursor-wait sm:text-sm ${
           status === "added"
             ? "bg-[#111111] text-white"
             : status === "error"

@@ -300,7 +300,7 @@ export default function CartPage() {
                   }}
                   disabled={isNavigating}
                   aria-busy={isNavigating}
-                  className="storefront-interactive flex w-full items-center justify-center gap-2 rounded-full bg-[#25BDB8] px-5 py-4 text-sm font-bold text-[#111111] shadow-sm hover:bg-[#25F4EE] disabled:cursor-wait disabled:opacity-70"
+                  className="storefront-interactive flex w-full items-center justify-center gap-2 rounded-full bg-[#25BDB8] px-5 py-3 text-sm font-bold text-[#111111] shadow-sm hover:bg-[#25F4EE] disabled:cursor-wait disabled:opacity-70"
                 >
                   {isNavigating ? (
                     <>

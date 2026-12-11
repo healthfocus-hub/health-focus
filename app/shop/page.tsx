@@ -227,6 +227,7 @@ export default async function ShopPage() {
               <ProductShelves
                 categories={visibleCategories}
                 products={publishedProducts}
+                layout="horizontal"
               />
             )}
           </section>

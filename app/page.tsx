@@ -378,7 +378,7 @@ async function HomeContent() {
             <div className="px-3 pb-8 pt-6 text-center sm:px-6 sm:pb-10">
               <Link
                 href="/shop"
-                className="inline-flex rounded-full border border-[#25BDB8] px-6 py-3 text-sm font-semibold text-[#159B96] hover:bg-[#E9FAF8]"
+                className="inline-flex rounded-full border border-[#25BDB8] px-6 py-2 text-sm font-semibold text-[#159B96] hover:bg-[#E9FAF8]"
               >
                 Explore All Products →
               </Link>
