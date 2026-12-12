@@ -21,6 +21,12 @@ export default function AdminDashboard() {
           description: "View your customer information.",
           number: "02",
         },
+        {
+          href: "/admin/reviews",
+          title: "Product Reviews",
+          description: "Moderate customer ratings and feedback.",
+          number: "03",
+        },
       ],
     },
     {
@@ -32,13 +38,13 @@ export default function AdminDashboard() {
           href: "/admin/products",
           title: "Products",
           description: "Update products and inventory.",
-          number: "03",
+          number: "04",
         },
         {
           href: "/admin/inventory",
           title: "Inventory",
           description: "Monitor stock levels and review inventory activity.",
-          number: "04",
+          number: "05",
         },
       ],
     },
@@ -51,19 +57,25 @@ export default function AdminDashboard() {
           href: "/admin/hero-media",
           title: "Hero Media Manager",
           description: "Upload and manage homepage slider photos and videos.",
-          number: "05",
+          number: "06",
         },
         {
           href: "/admin/vertical-videos",
           title: "Vertical Video Manager",
           description: "Upload, organize and publish vertical promotional videos.",
-          number: "06",
+          number: "07",
         },
         {
           href: "/admin/homepage-settings",
           title: "Homepage Settings",
           description: "Choose which sections and content appear on your homepage.",
-          number: "07",
+          number: "08",
+        },
+        {
+          href: "/admin/delivery-settings",
+          title: "Delivery Settings",
+          description: "Manage delivery pricing and the Juba market exchange rate.",
+          number: "09",
         },
       ],
     },
@@ -76,7 +88,7 @@ export default function AdminDashboard() {
           href: "/admin/social-media",
           title: "Social Media Settings",
           description: "Manage Facebook, Instagram, TikTok, YouTube, X and WhatsApp links.",
-          number: "08",
+          number: "10",
         },
       ],
     },
@@ -164,7 +176,7 @@ export default function AdminDashboard() {
             </div>
 
             <span className="rounded-full border border-[#25BDB8]/30 bg-white px-3 py-1.5 text-xs font-semibold text-[#159F9A]">
-              08 Sections
+              10 Sections
             </span>
           </div>
 

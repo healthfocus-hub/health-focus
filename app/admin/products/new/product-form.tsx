@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import ProductImageUpload from "./product-image-upload";
+import ProductTrustFields from "../product-trust-fields";
 
 type Category = {
   id: string;
@@ -18,6 +19,11 @@ export default function ProductForm({
 
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [ingredients, setIngredients] = useState("");
+  const [directions, setDirections] = useState("");
+  const [precautions, setPrecautions] = useState("");
+  const [manufacturer, setManufacturer] = useState("");
+  const [faqs, setFaqs] = useState<{ question: string; answer: string }[]>([]);
   const [seoTitle, setSeoTitle] = useState("");
   const [seoDescription, setSeoDescription] = useState("");
   const [imageAltText, setImageAltText] = useState("");
@@ -63,6 +69,11 @@ export default function ProductForm({
           price,
           currency,
           description,
+          ingredients,
+          directions_for_use: directions,
+          precautions,
+          manufacturer,
+          faqs: faqs.filter((faq) => faq.question.trim() && faq.answer.trim()),
           seo_title: seoTitle.trim(),
           seo_description: seoDescription.trim(),
           image_alt_text: imageAltText.trim(),
@@ -147,6 +158,19 @@ export default function ProductForm({
           />
         </div>
       </section>
+
+      <ProductTrustFields
+        ingredients={ingredients}
+        setIngredients={setIngredients}
+        directions={directions}
+        setDirections={setDirections}
+        precautions={precautions}
+        setPrecautions={setPrecautions}
+        manufacturer={manufacturer}
+        setManufacturer={setManufacturer}
+        faqs={faqs}
+        setFaqs={setFaqs}
+      />
 
       <section className="rounded-2xl bg-white p-6 space-y-5">
         <div>

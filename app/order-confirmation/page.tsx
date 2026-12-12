@@ -67,6 +67,17 @@ export default function OrderConfirmationPage({ searchParams }: Props) {
         </div>
 
         <Link
+          href="/track-order"
+          className="mb-2 block w-full rounded-full border border-[#25BDB8] bg-white px-4 py-2 text-[11px] font-semibold text-[#168E8A] transition hover:bg-[#E9FBFA] sm:mb-3 sm:px-6 sm:py-3 sm:text-sm"
+        >
+          Track This Order
+        </Link>
+
+        <p className="mb-3 text-[9px] leading-4 text-[#111111]/50 sm:mb-4 sm:text-xs">
+          Use the order number above and the phone number you entered at checkout.
+        </p>
+
+        <Link
           href="/"
           className="block w-full rounded-full bg-[#25BDB8] px-4 py-2 text-[11px] font-semibold text-[#111111] transition hover:bg-[#25F4EE] sm:px-6 sm:py-3 sm:text-sm"
         >

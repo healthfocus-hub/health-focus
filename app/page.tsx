@@ -276,27 +276,56 @@ async function HomeContent() {
     <main className="flex min-h-screen w-full flex-col bg-[#F7F4EC] text-[#111111]">
       {/* Storefront header: hidden on mobile in video-feed mode */}
       <header
-        className={`${
-          showVideoFeed ? "hidden md:block" : "sticky top-0"
-        } z-40 border-b border-gray-100 bg-white/95 backdrop-blur`}
-      >
-        <div className="flex w-full items-center justify-between px-3 py-2.5 sm:px-6 sm:py-4">
-          <div className="flex items-center gap-2 sm:gap-3">
-            <CategoryMenu categories={visibleCategories} />
+  className={`${
+    showVideoFeed ? "hidden md:block" : "sticky top-0"
+  } z-40 border-b border-gray-100 bg-white/95 backdrop-blur`}
+>
+  <div className="sm:hidden">
+    <div className="flex w-full items-center justify-between px-3 py-2.5">
+      <div className="flex min-w-0 items-center gap-2">
+        <CategoryMenu categories={visibleCategories} />
+        <Link href="/" aria-label="Health Focus home" className="storefront-interactive block rounded-sm">
+          <h1 className="text-xl font-black tracking-tight">
+            Health <span className="text-[#25BDB8]">Focus</span>
+          </h1>
+          <p className="text-[10px] text-gray-500">Your health. Our focus.</p>
+        </Link>
+      </div>
+      <StorefrontCartButton />
+    </div>
 
-            <Link href="/" aria-label="Health Focus home" className="storefront-interactive block rounded-sm">
-              <h1 className="text-xl font-black tracking-tight sm:text-2xl">
-                Health <span className="text-[#25BDB8]">Focus</span>
-              </h1>
-              <p className="text-[10px] text-gray-500 sm:text-xs">
-                Your health. Our focus.
-              </p>
-            </Link>
-          </div>
+    <nav aria-label="Store navigation" className="grid grid-cols-3 gap-2 border-t border-gray-100 px-3 py-2">
+      <Link href="/shop" className="storefront-interactive rounded-full bg-[#F7F4EC] py-2 text-center text-[11px] font-semibold text-gray-700">Shop</Link>
+      <Link href="/track-order" className="storefront-interactive rounded-full bg-[#F7F4EC] py-2 text-center text-[11px] font-semibold text-gray-700">Track Order</Link>
+      <Link href="/help" className="storefront-interactive rounded-full bg-[#F7F4EC] py-2 text-center text-[11px] font-semibold text-gray-700">Help</Link>
+    </nav>
+  </div>
 
-          <StorefrontCartButton />
-        </div>
-      </header>
+  <div className="hidden w-full items-center justify-between px-3 py-2.5 sm:flex sm:px-6 sm:py-4">
+    <div className="flex items-center gap-2 sm:gap-3">
+      <CategoryMenu categories={visibleCategories} />
+      <Link href="/" aria-label="Health Focus home" className="storefront-interactive block rounded-sm">
+        <h1 className="text-xl font-black tracking-tight sm:text-2xl">
+          Health <span className="text-[#25BDB8]">Focus</span>
+        </h1>
+        <p className="text-[10px] text-gray-500 sm:text-xs">Your health. Our focus.</p>
+      </Link>
+    </div>
+
+    <div className="flex items-center gap-1 sm:gap-1">
+      <Link href="/shop" className="storefront-interactive -mr-1 rounded-full px-2 py-2 text-[11px] font-semibold text-gray-600 transition hover:text-[#25BDB8] sm:px-3 sm:text-sm">
+        Shop
+      </Link>
+      <Link href="/track-order" className="storefront-interactive -mr-1 rounded-full px-2 py-2 text-[11px] font-semibold text-gray-600 transition hover:text-[#25BDB8] sm:px-3 sm:text-sm">
+        Track Order
+      </Link>
+      <Link href="/help" className="storefront-interactive hidden rounded-full px-2 py-2 text-[11px] font-semibold text-gray-600 transition hover:text-[#25BDB8] sm:px-3 sm:text-sm sm:inline-flex">
+        Help
+      </Link>
+      <StorefrontCartButton />
+    </div>
+  </div>
+</header>
 
       <div className="flex w-full flex-1 items-start">
         {/* Desktop category sidebar */}
@@ -393,7 +422,7 @@ async function HomeContent() {
           showVideoFeed ? "hidden md:block" : ""
         } mt-auto w-full border-t border-gray-200 bg-white`}
       >
-        <div className="grid w-full grid-cols-1 items-center gap-4 px-3 py-4 sm:grid-cols-2 sm:px-6 sm:py-6">
+        <div className="grid w-full grid-cols-1 items-center gap-2 px-3 py-2 sm:grid-cols-2 sm:px-6 sm:py-3">
           <div className="hidden items-center gap-2 sm:flex">
             <h2 className="text-base font-black">
               Health <span className="text-[#25BDB8]">Focus</span>
@@ -407,8 +436,14 @@ async function HomeContent() {
             <Link href="/" className="storefront-interactive rounded-sm hover:text-[#25BDB8]">
               Home
             </Link>
+            <Link href="/track-order" className="storefront-interactive rounded-sm hover:text-[#25BDB8]">
+              Track Order
+            </Link>
             <Link href="/cart" className="storefront-interactive rounded-sm hover:text-[#25BDB8]">
               Shopping Cart
+            </Link>
+            <Link href="/help" className="storefront-interactive rounded-sm hover:text-[#25BDB8]">
+              Help Centre
             </Link>
           </div>
 

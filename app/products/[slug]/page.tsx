@@ -7,6 +7,7 @@ import ProductActions from "@/app/components/product-actions";
 import ProductImageViewer from "@/app/components/product-image-viewer";
 import ProductShelves from "@/app/components/product-shelves";
 import SocialLinks from "@/app/components/social-links";
+import ProductReviews from "@/app/components/product-reviews";
 
 export const instant = false;
 
@@ -70,7 +71,7 @@ async function ProductContent({ slug }: { slug: string }) {
   const { data: product, error } = await supabase
     .from("products")
     .select(
-      "id, name, slug, price, currency, image_path, image_alt_text, description, is_new, is_featured, category_id, seo_title, seo_description, track_inventory, stock_quantity"
+      "id, name, slug, price, currency, image_path, image_alt_text, description, ingredients, directions_for_use, precautions, manufacturer, faqs, is_new, is_featured, category_id, seo_title, seo_description, track_inventory, stock_quantity"
     )
     .eq("slug", slug)
     .eq("status", "published")
@@ -89,6 +90,14 @@ async function ProductContent({ slug }: { slug: string }) {
       </div>
     );
   }
+
+  const { data: approvedReviews } = await supabase
+    .from("product_reviews")
+    .select("id, reviewer_name, rating, review_text, created_at")
+    .eq("product_id", product.id)
+    .eq("status", "approved")
+    .order("created_at", { ascending: false })
+    .limit(50);
 
   let category: { id: string; name: string; slug: string } | null = null;
   let relatedProducts: any[] = [];
@@ -187,18 +196,41 @@ async function ProductContent({ slug }: { slug: string }) {
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-[#F7F4EC]">
-      <header className="flex items-center justify-between border-b border-gray-200 bg-white px-3 py-3 sm:px-6">
-        <Link href="/" className="text-lg font-black text-gray-900">
-          Health <span className="text-[#25BDB8]">Focus</span>
-        </Link>
+      <header className="border-b border-gray-200 bg-white px-3 sm:px-6">
+  <div className="flex items-center justify-between gap-2 py-3 sm:hidden">
+    <Link href="/" className="text-lg font-black text-gray-900">
+      Health <span className="text-[#25BDB8]">Focus</span>
+    </Link>
+    <div className="flex items-center gap-2">
+      <Link href="/shop" className="storefront-interactive -mr-1 rounded-full px-2 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100">
+        Shop
+      </Link>
+      <Link href="/help" className="storefront-interactive rounded-full px-2 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100">
+        Help
+      </Link>
+      <StorefrontCartButton />
+    </div>
+  </div>
 
-        <div className="flex items-center gap-4 text-sm font-semibold">
-          <Link href="/shop" className="text-gray-600 hover:text-[#25BDB8]">
-            Shop
-          </Link>
-          <StorefrontCartButton />
-        </div>
-      </header>
+  <div className="hidden items-center justify-between py-3 sm:flex">
+    <Link href="/" className="text-lg font-black text-gray-900">
+      Health <span className="text-[#25BDB8]">Focus</span>
+    </Link>
+
+    <div className="flex items-center gap-4 text-sm font-semibold">
+      <Link href="/shop" className="text-gray-600 hover:text-[#25BDB8]">
+        Shop
+      </Link>
+      <Link href="/track-order" className="text-xs font-semibold text-gray-600 hover:text-[#25BDB8] sm:text-sm">
+        Track Order
+      </Link>
+      <Link href="/help" className="text-xs font-semibold text-gray-600 hover:text-[#25BDB8] sm:text-sm">
+        Help
+      </Link>
+      <StorefrontCartButton />
+    </div>
+  </div>
+</header>
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-3 py-4 sm:px-6 sm:py-6">
         <script
@@ -279,6 +311,80 @@ async function ProductContent({ slug }: { slug: string }) {
           </div>
         </section>
 
+        {(product.ingredients || product.directions_for_use ||
+          product.precautions || product.manufacturer ||
+          (Array.isArray(product.faqs) && product.faqs.length > 0)) && (
+          <section className="mt-6 space-y-4">
+            <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6">
+              <h2 className="text-lg font-bold text-gray-900">
+                Product Information
+              </h2>
+              <p className="mt-1 text-xs text-gray-500">
+                Refer to the product packaging and manufacturer instructions.
+              </p>
+
+              {product.ingredients && (
+                <div className="mt-5 border-t border-gray-100 pt-4">
+                  <h3 className="font-semibold text-gray-900">Ingredients / Composition</h3>
+                  <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-gray-600">
+                    {product.ingredients}
+                  </p>
+                </div>
+              )}
+
+              {product.directions_for_use && (
+                <div className="mt-5 border-t border-gray-100 pt-4">
+                  <h3 className="font-semibold text-gray-900">Directions for Use</h3>
+                  <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-gray-600">
+                    {product.directions_for_use}
+                  </p>
+                </div>
+              )}
+
+              {product.precautions && (
+                <div className="mt-5 rounded-xl bg-[#F7F4EC] p-4">
+                  <h3 className="font-semibold text-gray-900">Precautions & Warnings</h3>
+                  <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-gray-700">
+                    {product.precautions}
+                  </p>
+                </div>
+              )}
+
+              {product.manufacturer && (
+                <div className="mt-5 border-t border-gray-100 pt-4">
+                  <h3 className="font-semibold text-gray-900">Manufacturer</h3>
+                  <p className="mt-2 text-sm text-gray-600">{product.manufacturer}</p>
+                </div>
+              )}
+            </div>
+
+            {Array.isArray(product.faqs) && product.faqs.length > 0 && (
+              <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6">
+                <h2 className="text-lg font-bold text-gray-900">
+                  Frequently Asked Questions
+                </h2>
+                <div className="mt-4 divide-y divide-gray-100">
+                  {product.faqs.map((faq: { question: string; answer: string }, index: number) => (
+                    <details key={index} className="py-4 first:pt-0 last:pb-0">
+                      <summary className="cursor-pointer text-sm font-semibold text-gray-900">
+                        {faq.question}
+                      </summary>
+                      <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-gray-600">
+                        {faq.answer}
+                      </p>
+                    </details>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
+        )}
+
+        <ProductReviews
+          productId={product.id}
+          reviews={approvedReviews ?? []}
+        />
+
         {relatedProducts.length > 0 && category && (
           <section className="mt-8">
             <h2 className="mb-3 text-lg font-bold text-gray-900 sm:text-xl">
@@ -293,7 +399,7 @@ async function ProductContent({ slug }: { slug: string }) {
       </main>
 
       <footer className="relative z-10 mt-auto border-t border-gray-200 bg-white">
-        <div className="grid w-full grid-cols-1 items-center gap-4 px-3 py-4 sm:grid-cols-2 sm:px-6 sm:py-6">
+        <div className="grid w-full grid-cols-1 items-center gap-2 px-3 py-2 sm:grid-cols-2 sm:px-6 sm:py-3">
           <div className="hidden items-center gap-2 sm:flex">
             <h2 className="text-base font-black">
               Health <span className="text-[#25BDB8]">Focus</span>
@@ -307,8 +413,14 @@ async function ProductContent({ slug }: { slug: string }) {
             <Link href="/" className="hover:text-[#25BDB8]">
               Home
             </Link>
+            <Link href="/track-order" className="hover:text-[#25BDB8]">
+              Track Order
+            </Link>
             <Link href="/cart" className="hover:text-[#25BDB8]">
               Shopping Cart
+            </Link>
+            <Link href="/help" className="hover:text-[#25BDB8]">
+              Help Centre
             </Link>
           </div>
 

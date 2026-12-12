@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { FormEvent, ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createBrowserClient } from "@supabase/ssr";
+import ProductTrustFields from "../../product-trust-fields";
 
 const supabase = createBrowserClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -23,6 +24,11 @@ type Product = {
   price: number;
   currency: string;
   description: string | null;
+  ingredients?: string | null;
+  directions_for_use?: string | null;
+  precautions?: string | null;
+  manufacturer?: string | null;
+  faqs?: { question: string; answer: string }[] | null;
   seo_title?: string | null;
   seo_description?: string | null;
   image_alt_text?: string | null;
@@ -69,6 +75,13 @@ export default function EditProductForm({
   );
   const [imageAltText, setImageAltText] = useState(
     product.image_alt_text || ""
+  );
+  const [ingredients, setIngredients] = useState(product.ingredients || "");
+  const [directions, setDirections] = useState(product.directions_for_use || "");
+  const [precautions, setPrecautions] = useState(product.precautions || "");
+  const [manufacturer, setManufacturer] = useState(product.manufacturer || "");
+  const [faqs, setFaqs] = useState<{ question: string; answer: string }[]>(
+    product.faqs || []
   );
 
   const [stockQuantity, setStockQuantity] = useState(
@@ -317,6 +330,11 @@ export default function EditProductForm({
       price: Number(formData.get("price")),
       currency: String(formData.get("currency") || "USD"),
       description: String(formData.get("description") || "").trim(),
+      ingredients,
+      directions_for_use: directions,
+      precautions,
+      manufacturer,
+      faqs: faqs.filter((faq) => faq.question.trim() && faq.answer.trim()),
       image_path: imagePath || null,
       is_featured: formData.get("is_featured") === "on",
       is_new: formData.get("is_new") === "on",
@@ -468,6 +486,19 @@ export default function EditProductForm({
           </div>
         </div>
       </section>
+
+      <ProductTrustFields
+        ingredients={ingredients}
+        setIngredients={setIngredients}
+        directions={directions}
+        setDirections={setDirections}
+        precautions={precautions}
+        setPrecautions={setPrecautions}
+        manufacturer={manufacturer}
+        setManufacturer={setManufacturer}
+        faqs={faqs}
+        setFaqs={setFaqs}
+      />
 
       {/* SEO Settings */}
       <section className="rounded-2xl border border-[#25BDB8]/30 bg-white p-6">

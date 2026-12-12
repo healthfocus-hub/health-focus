@@ -136,14 +136,33 @@ export default async function ShopPage() {
                 </p>
               </Link>
 
-              <div className="flex items-center gap-2 sm:gap-3">
+              <div className="flex items-center gap-1 sm:gap-2">
                 <Link
                   href="/"
-                  className="storefront-interactive rounded-full px-3 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 sm:text-sm"
+                  className="storefront-interactive hidden sm:-mr-2 rounded-full px-3 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 sm:inline-flex sm:text-sm"
                 >
                   Home
                 </Link>
 
+                <Link
+                  href="/"
+                  className="storefront-interactive rounded-full px-1 py-2 text-xs font-semibold text-gray-600 transition hover:bg-gray-100 hover:text-[#25BDB8] sm:hidden"
+                >
+                  Home
+                </Link>
+
+                <Link
+                  href="/track-order"
+                  className="storefront-interactive hidden sm:-mr-2 rounded-full px-3 py-2 text-xs font-semibold text-gray-600 transition hover:bg-gray-100 hover:text-[#25BDB8] sm:inline-flex sm:text-sm"
+                >
+                  Track Order
+                </Link>
+                <Link
+                  href="/help"
+                  className="storefront-interactive rounded-full px-3 py-2 text-xs font-semibold text-gray-600 transition hover:bg-gray-100 hover:text-[#25BDB8] sm:text-sm"
+                >
+                  Help
+                </Link>
                 <StorefrontCartButton />
               </div>
             </div>
@@ -235,7 +254,7 @@ export default async function ShopPage() {
 
         {/* Homepage-matching Footer */}
         <footer className="relative z-10 mt-auto border-t border-gray-200 bg-white">
-          <div className="grid w-full grid-cols-1 items-center gap-4 px-3 py-4 sm:grid-cols-2 sm:px-6 sm:py-6">
+          <div className="grid w-full grid-cols-1 items-center gap-2 px-3 py-2 sm:grid-cols-2 sm:px-6 sm:py-3">
             <div className="hidden items-center gap-2 sm:flex">
               <h2 className="text-base font-black">
                 Health <span className="text-[#25BDB8]">Focus</span>
@@ -255,10 +274,23 @@ export default async function ShopPage() {
               </Link>
 
               <Link
+                href="/track-order"
+                className="storefront-interactive hover:text-[#25BDB8]"
+              >
+                Track Order
+              </Link>
+
+              <Link
                 href="/cart"
                 className="storefront-interactive hover:text-[#25BDB8]"
               >
                 Shopping Cart
+              </Link>
+              <Link
+                href="/help"
+                className="storefront-interactive hover:text-[#25BDB8]"
+              >
+                Help Centre
               </Link>
             </div>
 

@@ -28,6 +28,11 @@ export async function PATCH(
       price,
       currency,
       description,
+      ingredients,
+      directions_for_use,
+      precautions,
+      manufacturer,
+      faqs,
       image_path,
       is_featured,
       is_new,
@@ -114,6 +119,48 @@ export async function PATCH(
       }
     }
 
+    const trustTextFields = [
+      { value: ingredients, label: "Ingredients" },
+      { value: directions_for_use, label: "Directions for use" },
+      { value: precautions, label: "Precautions" },
+      { value: manufacturer, label: "Manufacturer", max: 300 },
+    ];
+
+    for (const field of trustTextFields) {
+      if (field.value != null && typeof field.value !== "string") {
+        return NextResponse.json(
+          { error: `Invalid ${field.label}.` },
+          { status: 400 }
+        );
+      }
+      if (typeof field.value === "string" &&
+          field.value.trim().length > (field.max ?? 10000)) {
+        return NextResponse.json(
+          { error: `${field.label} is too long.` },
+          { status: 400 }
+        );
+      }
+    }
+
+    if (!Array.isArray(faqs) || faqs.length > 30 ||
+        faqs.some((faq) =>
+          !faq || typeof faq.question !== "string" ||
+          typeof faq.answer !== "string" ||
+          faq.question.length > 300 || faq.answer.length > 3000
+        )) {
+      return NextResponse.json(
+        { error: "Please check the product FAQs." },
+        { status: 400 }
+      );
+    }
+
+    const cleanFaqs = faqs
+      .filter((faq) => faq.question.trim() && faq.answer.trim())
+      .map((faq) => ({
+        question: faq.question.trim(),
+        answer: faq.answer.trim(),
+      }));
+
     const cleanSeoValue = (value: unknown) =>
       typeof value === "string" && value.trim()
         ? value.trim()
@@ -128,6 +175,11 @@ export async function PATCH(
         price: Number(price),
         currency,
         description: description || "",
+        ingredients: typeof ingredients === "string" ? ingredients.trim() || null : null,
+        directions_for_use: typeof directions_for_use === "string" ? directions_for_use.trim() || null : null,
+        precautions: typeof precautions === "string" ? precautions.trim() || null : null,
+        manufacturer: typeof manufacturer === "string" ? manufacturer.trim() || null : null,
+        faqs: cleanFaqs,
         image_path: image_path || null,
         is_featured: Boolean(is_featured),
         is_new: Boolean(is_new),

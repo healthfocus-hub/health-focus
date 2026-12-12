@@ -1,7 +1,7 @@
 export default function StorefrontLoading() {
   return (
     <main
-      className="flex min-h-[70vh] items-center justify-center bg-[#F7F4EC] px-5"
+      className="flex min-h-screen w-full items-center justify-center bg-[#F7F4EC] px-5"
       role="status"
       aria-live="polite"
       aria-label="Loading page"

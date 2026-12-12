@@ -346,7 +346,15 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
 
-    const { fullName, phone, address, notes, items } = body;
+    const {
+      fullName,
+      phone,
+      address,
+      notes,
+      items,
+      deliveryArea,
+      deliveryLocation,
+    } = body;
     const paymentMethod = body.paymentMethod as PaymentMethod;
     const paymentReference = body.paymentReference;
 
@@ -550,6 +558,94 @@ export async function POST(request: Request) {
       0
     );
 
+    if (deliveryArea !== "juba" && deliveryArea !== "outside_juba") {
+      return NextResponse.json(
+        { error: "Please select a valid delivery area." },
+        { status: 400 }
+      );
+    }
+
+    if (
+      deliveryArea === "outside_juba" &&
+      (typeof deliveryLocation !== "string" ||
+        !deliveryLocation.trim() ||
+        deliveryLocation.trim().length > 150)
+    ) {
+      return NextResponse.json(
+        { error: "Please enter your town or delivery location." },
+        { status: 400 }
+      );
+    }
+
+    if (currency !== "USD" && currency !== "SSP") {
+      return NextResponse.json(
+        { error: "Checkout currently supports USD and SSP only." },
+        { status: 400 }
+      );
+    }
+
+    const { data: deliverySetting, error: deliverySettingError } =
+      await supabaseAdmin
+        .from("store_settings")
+        .select("setting_value")
+        .eq("setting_key", "delivery_pricing")
+        .maybeSingle();
+
+    if (deliverySettingError) {
+      console.error("Delivery pricing lookup failed:", deliverySettingError.message);
+      return NextResponse.json(
+        { error: "Unable to verify delivery pricing. Please try again." },
+        { status: 500 }
+      );
+    }
+
+    const deliveryConfig = deliverySetting?.setting_value as
+      | {
+          juba_fee_usd?: number;
+          outside_juba_fee_usd?: number;
+          free_delivery_threshold_usd?: number;
+          exchange_rate_usd_to_ssp?: number;
+        }
+      | null;
+
+    const jubaFee = Number(deliveryConfig?.juba_fee_usd ?? 2);
+    const outsideFee = Number(deliveryConfig?.outside_juba_fee_usd ?? 5);
+    const freeThreshold = Number(deliveryConfig?.free_delivery_threshold_usd ?? 150);
+    const configuredRate = Number(deliveryConfig?.exchange_rate_usd_to_ssp ?? 0);
+
+    if (
+      !Number.isFinite(jubaFee) || jubaFee < 0 ||
+      !Number.isFinite(outsideFee) || outsideFee < 0 ||
+      !Number.isFinite(freeThreshold) || freeThreshold <= 0
+    ) {
+      return NextResponse.json(
+        { error: "Delivery pricing is not configured correctly." },
+        { status: 500 }
+      );
+    }
+
+    if (currency === "SSP" &&
+      (!Number.isFinite(configuredRate) || configuredRate <= 0)) {
+      return NextResponse.json(
+        { error: "SSP checkout is unavailable until the market exchange rate is configured." },
+        { status: 400 }
+      );
+    }
+
+    const exchangeRateUsed = currency === "SSP" ? configuredRate : null;
+    const thresholdInOrderCurrency =
+      freeThreshold * (currency === "SSP" ? configuredRate : 1);
+
+    const deliveryFee =
+      subtotal >= thresholdInOrderCurrency
+        ? 0
+        : Math.round(
+            (deliveryArea === "juba" ? jubaFee : outsideFee) *
+            (currency === "SSP" ? configuredRate : 1) * 100
+          ) / 100;
+
+    const total = Math.round((subtotal + deliveryFee) * 100) / 100;
+
     const orderNumber = `HF-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`;
 
     const { data: existingCustomer, error: customerLookupError } =
@@ -610,13 +706,17 @@ export async function POST(request: Request) {
         customer_phone: phone.trim(),
         delivery_method: "delivery",
         delivery_address: address.trim(),
+        delivery_area: deliveryArea,
+        delivery_location:
+          deliveryArea === "outside_juba" ? deliveryLocation.trim() : null,
+        exchange_rate_used: exchangeRateUsed,
         customer_note:
           typeof notes === "string" && notes.trim()
             ? notes.trim()
             : null,
         subtotal,
-        delivery_fee: 0,
-        total: subtotal,
+        delivery_fee: deliveryFee,
+        total,
         currency,
         order_status: "pending_confirmation",
         payment_status: "pending",
@@ -670,7 +770,7 @@ export async function POST(request: Request) {
         order_id: order.id,
         payment_method_code: paymentMethod,
         provider_reference: reference,
-        amount: subtotal,
+        amount: total,
         currency,
         status: paymentStatus,
       });
@@ -748,7 +848,7 @@ export async function POST(request: Request) {
       order_number: order.order_number,
       customer_name: fullName.trim(),
       customer_phone: phone.trim(),
-      total: subtotal,
+      total,
       currency,
       payment_method: paymentMethod,
     });

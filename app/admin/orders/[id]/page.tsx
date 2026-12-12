@@ -99,9 +99,32 @@ async function OrderDetailsContent({
               {order.customer_phone}
             </p>
 
-            <p className="mt-3 text-sm text-gray-500">
-              {order.delivery_address || "No delivery address provided"}
-            </p>
+            <div className="mt-3 space-y-1 text-sm text-gray-500">
+              <p>
+                Delivery area:{" "}
+                <strong className="font-semibold text-[#111111]">
+                  {order.delivery_area === "outside_juba"
+                    ? "Outside Juba"
+                    : order.delivery_area === "juba"
+                      ? "Within Juba"
+                      : "Not recorded"}
+                </strong>
+              </p>
+              {order.delivery_location && (
+                <p>
+                  Town / Location:{" "}
+                  <strong className="font-semibold text-[#111111]">
+                    {order.delivery_location}
+                  </strong>
+                </p>
+              )}
+              <p>
+                Address:{" "}
+                <strong className="font-semibold text-[#111111]">
+                  {order.delivery_address || "No delivery address provided"}
+                </strong>
+              </p>
+            </div>
           </div>
 
           <div className="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
@@ -263,6 +286,15 @@ async function OrderDetailsContent({
                 {order.currency} {Number(order.delivery_fee).toFixed(2)}
               </span>
             </div>
+
+            {order.exchange_rate_used && (
+              <div className="flex justify-between gap-4">
+                <span className="text-gray-500">Exchange rate at checkout</span>
+                <span className="text-right">
+                  1 USD = {Number(order.exchange_rate_used).toLocaleString("en-US")} SSP
+                </span>
+              </div>
+            )}
 
             <div className="flex justify-between pt-3 text-lg font-bold">
               <span>Total</span>

@@ -35,6 +35,13 @@ type PaymentMethod =
   | "mtn_mobile_money"
   | "cash_on_delivery";
 
+type DeliveryPricing = {
+  juba_fee_usd: number;
+  outside_juba_fee_usd: number;
+  free_delivery_threshold_usd: number;
+  exchange_rate_usd_to_ssp: number;
+};
+
 function formatMoney(amount: number, currency: string) {
   try {
     return new Intl.NumberFormat("en-US", {
@@ -61,6 +68,13 @@ export default function CheckoutPage() {
     useState<PaymentMethod | "">("");
   const [paymentReference, setPaymentReference] = useState("");
 
+  const [deliveryPricing, setDeliveryPricing] =
+    useState<DeliveryPricing | null>(null);
+  const [deliveryPricingLoading, setDeliveryPricingLoading] = useState(true);
+  const [deliveryPricingError, setDeliveryPricingError] = useState("");
+  const [deliveryArea, setDeliveryArea] = useState<"juba" | "outside_juba">("juba");
+  const [deliveryLocation, setDeliveryLocation] = useState("");
+
   const [form, setForm] = useState({
     fullName: "",
     phone: "",
@@ -78,6 +92,37 @@ export default function CheckoutPage() {
     } finally {
       setCartLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    async function loadDeliveryPricing() {
+      setDeliveryPricingLoading(true);
+      setDeliveryPricingError("");
+
+      try {
+        const response = await fetch("/api/delivery-pricing", {
+          cache: "no-store",
+        });
+        const result = await response.json();
+
+        if (!response.ok || !result.settings) {
+          throw new Error(result.error || "Unable to load delivery pricing.");
+        }
+
+        setDeliveryPricing(result.settings as DeliveryPricing);
+      } catch (error) {
+        console.error("Delivery pricing loading failed:", error);
+        setDeliveryPricingError(
+          error instanceof Error
+            ? error.message
+            : "Unable to load delivery pricing."
+        );
+      } finally {
+        setDeliveryPricingLoading(false);
+      }
+    }
+
+    loadDeliveryPricing();
   }, []);
 
   useEffect(() => {
@@ -145,6 +190,36 @@ export default function CheckoutPage() {
     0
   );
 
+  const currency = currencies[0] || "USD";
+  const subtotal = totals[currency] || 0;
+  const supportedCurrency = currency === "USD" || currency === "SSP";
+  const exchangeRate = Number(deliveryPricing?.exchange_rate_usd_to_ssp || 0);
+  const validExchangeRate = Number.isFinite(exchangeRate) && exchangeRate > 0;
+  const threshold = currency === "SSP"
+    ? (deliveryPricing?.free_delivery_threshold_usd || 150) * exchangeRate
+    : (deliveryPricing?.free_delivery_threshold_usd || 150);
+
+  const deliveryFee = !deliveryPricing || !supportedCurrency ||
+    (currency === "SSP" && !validExchangeRate) ||
+    subtotal >= threshold
+      ? 0
+      : Math.round(
+          (
+            deliveryArea === "juba"
+              ? deliveryPricing.juba_fee_usd
+              : deliveryPricing.outside_juba_fee_usd
+          ) * (currency === "SSP" ? exchangeRate : 1) * 100
+        ) / 100;
+
+  const orderTotal = Math.round((subtotal + deliveryFee) * 100) / 100;
+  const deliveryReady =
+    !deliveryPricingLoading &&
+    !deliveryPricingError &&
+    !!deliveryPricing &&
+    supportedCurrency &&
+    (currency !== "SSP" || validExchangeRate) &&
+    (deliveryArea !== "outside_juba" || !!deliveryLocation.trim());
+
   function handleChange(
     e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) {
@@ -158,6 +233,16 @@ export default function CheckoutPage() {
     e.preventDefault();
 
     if (isSubmitting || cart.length === 0 || mixedCurrencies) return;
+
+    if (!deliveryReady) {
+      alert(
+        deliveryPricingError ||
+        (currency === "SSP" && !validExchangeRate
+          ? "SSP checkout is temporarily unavailable. Please contact Health Focus."
+          : "Please complete your delivery details and try again.")
+      );
+      return;
+    }
 
     if (paymentLoading || !paymentOptions) {
       alert("Payment methods are not available yet. Please try again.");
@@ -187,6 +272,9 @@ export default function CheckoutPage() {
         },
         body: JSON.stringify({
           ...form,
+          deliveryArea,
+          deliveryLocation:
+            deliveryArea === "outside_juba" ? deliveryLocation.trim() : null,
           paymentMethod,
           paymentReference:
             paymentMethod === "cash_on_delivery"
@@ -358,24 +446,75 @@ export default function CheckoutPage() {
                   </span>
                 </div>
 
-                {currencies.map((currency) => (
-                  <div
-                    key={currency}
-                    className="mt-3 flex items-center justify-between rounded-xl bg-[#E9FBFA] px-3.5 py-3"
-                  >
-                    <div>
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-[#168E8A]">
-                        Order Total
-                      </p>
-                      <p className="mt-0.5 text-[10px] text-gray-500">
-                        {currency}
-                      </p>
+                {currencies.map((itemCurrency) => (
+                  <div key={itemCurrency} className="mt-3 space-y-2">
+                    <div className="flex justify-between text-xs text-gray-600">
+                      <span>Product subtotal</span>
+                      <span className="font-semibold text-[#111111]">
+                        {formatMoney(subtotal, itemCurrency)}
+                      </span>
                     </div>
-                    <span className="text-lg font-extrabold tracking-tight text-[#111111]">
-                      {formatMoney(totals[currency], currency)}
-                    </span>
+                    <div className="flex justify-between text-xs text-gray-600">
+                      <span>Delivery fee</span>
+                      <span className="font-semibold text-[#111111]">
+                        {deliveryPricingLoading
+                          ? "Calculating..."
+                          : deliveryFee === 0
+                            ? "FREE"
+                            : formatMoney(deliveryFee, itemCurrency)}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between rounded-xl bg-[#E9FBFA] px-3.5 py-3">
+                      <div>
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-[#168E8A]">
+                          Total to Pay
+                        </p>
+                        <p className="mt-0.5 text-[10px] text-gray-500">
+                          {itemCurrency}
+                        </p>
+                      </div>
+                      <span className="text-lg font-extrabold tracking-tight text-[#111111]">
+                        {formatMoney(orderTotal, itemCurrency)}
+                      </span>
+                    </div>
                   </div>
                 ))}
+
+                {deliveryPricing && currency === "SSP" && validExchangeRate && (
+                  <p className="mt-2 text-[11px] text-gray-500">
+                    Exchange rate: 1 USD = {exchangeRate.toLocaleString("en-US")} SSP
+                  </p>
+                )}
+
+                {deliveryPricingLoading && (
+                  <p className="mt-2 text-xs text-gray-500">
+                    Loading delivery prices...
+                  </p>
+                )}
+
+                {deliveryPricingError && (
+                  <p className="mt-2 rounded-lg bg-red-50 p-3 text-xs text-red-700">
+                    {deliveryPricingError} Checkout is unavailable until delivery pricing loads.
+                  </p>
+                )}
+
+                {!deliveryPricingLoading && deliveryPricing && !supportedCurrency && (
+                  <p className="mt-2 rounded-lg bg-amber-50 p-3 text-xs text-amber-800">
+                    Checkout currently supports USD and SSP only.
+                  </p>
+                )}
+
+                {currency === "SSP" && deliveryPricing && !validExchangeRate && (
+                  <p className="mt-2 rounded-lg bg-amber-50 p-3 text-xs text-amber-800">
+                    SSP checkout is unavailable until Health Focus updates the market exchange rate.
+                  </p>
+                )}
+
+                {deliveryPricing && subtotal >= threshold && (
+                  <p className="mt-2 text-xs font-semibold text-[#168E8A]">
+                    Your order qualifies for free delivery.
+                  </p>
+                )}
 
                 {mixedCurrencies && (
                   <p className="mt-3 rounded-lg bg-amber-50 p-3 text-xs leading-5 text-amber-800">
@@ -398,6 +537,47 @@ export default function CheckoutPage() {
               </div>
 
               <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
+                <div>
+                  <label htmlFor="deliveryArea" className={labelClass}>
+                    Delivery Area
+                  </label>
+                  <select
+                    id="deliveryArea"
+                    value={deliveryArea}
+                    onChange={(e) =>
+                      setDeliveryArea(e.target.value as "juba" | "outside_juba")
+                    }
+                    className={inputClass}
+                    required
+                  >
+                    <option value="juba">Within Juba</option>
+                    <option value="outside_juba">Outside Juba (South Sudan)</option>
+                  </select>
+                  <p className="mt-1 text-[11px] text-gray-500">
+                    {deliveryArea === "juba"
+                      ? "Standard delivery fee applies within Juba."
+                      : "A town or location is required for deliveries outside Juba."}
+                  </p>
+                </div>
+
+                {deliveryArea === "outside_juba" && (
+                  <div>
+                    <label htmlFor="deliveryLocation" className={labelClass}>
+                      Town / Location
+                    </label>
+                    <input
+                      id="deliveryLocation"
+                      type="text"
+                      value={deliveryLocation}
+                      onChange={(e) => setDeliveryLocation(e.target.value)}
+                      placeholder="Enter your town or location"
+                      required
+                      maxLength={150}
+                      className={inputClass}
+                    />
+                  </div>
+                )}
+
                 <div>
                   <label htmlFor="fullName" className={labelClass}>
                     Full Name
@@ -644,6 +824,7 @@ export default function CheckoutPage() {
                   disabled={
                     isSubmitting ||
                     mixedCurrencies ||
+                    !deliveryReady ||
                     paymentLoading ||
                     !!paymentError ||
                     !paymentMethod ||
