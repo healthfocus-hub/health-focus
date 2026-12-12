@@ -24,7 +24,7 @@ export default function HelpPage() {
               Home
             </Link>
             <Link href="/track-order" className="storefront-interactive hover:text-[#25BDB8]">
-              Track an Order
+              Track Order
             </Link>
             <Link href="/cart" className="storefront-interactive hover:text-[#25BDB8]">
               Shopping Cart
