@@ -13,7 +13,9 @@ type PushEvent =
   | "payment_submitted"
   | "low_stock"
   | "out_of_stock"
-  | "video_comment";
+  | "video_comment"
+  | "expiry_warning"
+  | "expired_stock";
 
 let vapidConfigured = false;
 

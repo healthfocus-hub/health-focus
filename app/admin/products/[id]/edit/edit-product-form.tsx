@@ -41,8 +41,18 @@ type Product = {
   low_stock_threshold?: number;
 };
 
+type ProductBatch = {
+  id: string;
+  batch_number: string;
+  expiry_date: string | null;
+  quantity_remaining: number;
+  is_legacy: boolean;
+  received_date: string;
+};
+
 type InventoryMovement = {
   id: string;
+  product_batch_id?: string | null;
   movement_type: string;
   quantity_change: number;
   reason: string | null;
@@ -88,18 +98,22 @@ export default function EditProductForm({
     product.stock_quantity ?? 0
   );
   const [receiveQuantity, setReceiveQuantity] = useState("");
+  const [receiveBatchNumber, setReceiveBatchNumber] = useState("");
+  const [receiveExpiryDate, setReceiveExpiryDate] = useState("");
   const [receiveReason, setReceiveReason] = useState("");
   const [receiving, setReceiving] = useState(false);
   const [stockMessage, setStockMessage] = useState("");
   const [stockError, setStockError] = useState("");
 
   const [adjustmentQuantity, setAdjustmentQuantity] = useState("");
+  const [adjustmentBatchId, setAdjustmentBatchId] = useState("");
   const [adjustmentReason, setAdjustmentReason] = useState("");
   const [adjusting, setAdjusting] = useState(false);
   const [adjustmentMessage, setAdjustmentMessage] = useState("");
   const [adjustmentError, setAdjustmentError] = useState("");
 
   const [movements, setMovements] = useState<InventoryMovement[]>([]);
+  const [batches, setBatches] = useState<ProductBatch[]>([]);
   const [loadingHistory, setLoadingHistory] = useState(true);
   const [historyError, setHistoryError] = useState("");
 
@@ -126,6 +140,7 @@ export default function EditProductForm({
       }
 
       setMovements(result.movements ?? []);
+      setBatches(result.batches ?? []);
     } catch (err) {
       setHistoryError(
         err instanceof Error ? err.message : "Unable to load inventory history."
@@ -197,8 +212,14 @@ export default function EditProductForm({
 
   async function handleReceiveStock() {
     const quantity = Number(receiveQuantity);
+    const batchNumber = receiveBatchNumber.trim();
 
-    if (!Number.isInteger(quantity) || quantity < 1) {
+    if (!batchNumber || batchNumber.length > 100) {
+      setStockError("Enter a batch number (maximum 100 characters).");
+      return;
+    }
+
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 1000000) {
       setStockError("Enter a valid quantity greater than zero.");
       return;
     }
@@ -217,6 +238,8 @@ export default function EditProductForm({
           },
           body: JSON.stringify({
             quantity,
+            batchNumber,
+            expiryDate: receiveExpiryDate || null,
             reason: receiveReason.trim(),
           }),
         }
@@ -236,6 +259,8 @@ export default function EditProductForm({
 
       setStockQuantity(newBalance);
       setReceiveQuantity("");
+      setReceiveBatchNumber("");
+      setReceiveExpiryDate("");
       setReceiveReason("");
       setStockMessage(
         `${quantity} units received successfully. New stock balance: ${newBalance}.`
@@ -278,6 +303,7 @@ export default function EditProductForm({
           },
           body: JSON.stringify({
             quantityChange,
+            batchId: quantityChange < 0 ? adjustmentBatchId || null : null,
             reason: adjustmentReason.trim(),
           }),
         }
@@ -299,6 +325,7 @@ export default function EditProductForm({
 
       setStockQuantity(newBalance);
       setAdjustmentQuantity("");
+      setAdjustmentBatchId("");
       setAdjustmentReason("");
       setAdjustmentMessage(
         `Stock adjusted successfully. New balance: ${newBalance}.`
@@ -340,7 +367,6 @@ export default function EditProductForm({
       is_new: formData.get("is_new") === "on",
       status: String(formData.get("status") || "draft"),
       track_inventory: formData.get("track_inventory") === "on",
-      stock_quantity: Number(formData.get("stock_quantity") || 0),
       low_stock_threshold: Number(
         formData.get("low_stock_threshold") ?? 5
       ),
@@ -712,6 +738,36 @@ export default function EditProductForm({
           <div className="mt-5 space-y-4">
             <div>
               <label className="text-sm font-medium">
+                Batch number
+              </label>
+              <input
+                type="text"
+                maxLength={100}
+                required
+                value={receiveBatchNumber}
+                onChange={(event) => setReceiveBatchNumber(event.target.value)}
+                placeholder="Enter supplier batch number"
+                className="mt-2 w-full rounded-xl border border-gray-200 px-4 py-3"
+              />
+            </div>
+
+            <div>
+              <label className="text-sm font-medium">
+                Expiry date (optional)
+              </label>
+              <input
+                type="date"
+                value={receiveExpiryDate}
+                onChange={(event) => setReceiveExpiryDate(event.target.value)}
+                className="mt-2 w-full rounded-xl border border-gray-200 px-4 py-3"
+              />
+              <p className="mt-1 text-xs text-gray-500">
+                Leave blank if the batch expiry date is unknown.
+              </p>
+            </div>
+
+            <div>
+              <label className="text-sm font-medium">
                 Quantity received
               </label>
               <input
@@ -798,6 +854,31 @@ export default function EditProductForm({
               />
               <p className="mt-1 text-xs text-gray-500">
                 Use a positive number to add stock or a negative number to remove stock.
+              </p>
+            </div>
+
+            <div>
+              <label className="text-sm font-medium">
+                Batch for removal (optional)
+              </label>
+              <select
+                value={adjustmentBatchId}
+                onChange={(event) => setAdjustmentBatchId(event.target.value)}
+                disabled={Number(adjustmentQuantity) > 0}
+                className="mt-2 w-full rounded-xl border border-gray-200 bg-white px-4 py-3 disabled:bg-gray-50 disabled:text-gray-400"
+              >
+                <option value="">Automatic (earliest expiry first)</option>
+                {batches.filter((batch) => batch.quantity_remaining > 0).map((batch) => (
+                  <option key={batch.id} value={batch.id}>
+                    {batch.batch_number}
+                    {batch.is_legacy ? " (Legacy — unknown expiry)" : ""}
+                    {batch.expiry_date ? ` — Expires ${batch.expiry_date}` : " — Unknown expiry"}
+                    {` — ${batch.quantity_remaining} units`}
+                  </option>
+                ))}
+              </select>
+              <p className="mt-1 text-xs text-gray-500">
+                For stock removal, choose a batch or leave automatic selected to remove across batches in expiry order. Positive adjustments create a separate unknown-expiry adjustment batch.
               </p>
             </div>
 
@@ -909,6 +990,12 @@ export default function EditProductForm({
                     {movement.quantity_change}
                   </span>
                 </div>
+
+                {movement.product_batch_id && (
+                  <p className="mt-2 text-xs text-gray-500">
+                    Batch: {batches.find((batch) => batch.id === movement.product_batch_id)?.batch_number || "Recorded batch"}
+                  </p>
+                )}
 
                 <div className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
                   <div>

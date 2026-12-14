@@ -8,6 +8,8 @@ const EVENT_TYPES = [
   "low_stock",
   "out_of_stock",
   "video_comment",
+  "expiry_warning",
+  "expired_stock",
 ] as const;
 
 async function authorizeAdmin() {

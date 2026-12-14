@@ -31,6 +31,8 @@ const eventLabels: Record<string, string> = {
   low_stock: "Low stock",
   out_of_stock: "Out of stock",
   video_comment: "Video comment",
+  expiry_warning: "Expiring soon",
+  expired_stock: "Expired stock",
 };
 
 export default function AdminNotificationCenter() {

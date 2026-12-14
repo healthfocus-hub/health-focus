@@ -1,12 +1,21 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
 type Product = {
   id: string;
   name: string;
   stock_quantity: number;
+};
+
+type ProductBatch = {
+  id: string;
+  batch_number: string;
+  expiry_date: string | null;
+  quantity_remaining: number;
+  is_legacy: boolean;
+  received_date: string;
 };
 
 type ActionType = "receive" | "adjust";
@@ -22,6 +31,11 @@ export default function InventoryQuickActions({
   const [productId, setProductId] = useState(products[0]?.id ?? "");
   const [quantity, setQuantity] = useState("");
   const [reason, setReason] = useState("");
+  const [batchNumber, setBatchNumber] = useState("");
+  const [expiryDate, setExpiryDate] = useState("");
+  const [batchId, setBatchId] = useState("");
+  const [batches, setBatches] = useState<ProductBatch[]>([]);
+  const [loadingBatches, setLoadingBatches] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -30,11 +44,57 @@ export default function InventoryQuickActions({
     (product) => product.id === productId
   );
 
+  useEffect(() => {
+    if (action !== "adjust" || !productId) {
+      setBatches([]);
+      setBatchId("");
+      return;
+    }
+
+    let active = true;
+
+    async function loadBatches() {
+      setLoadingBatches(true);
+      setBatches([]);
+      setBatchId("");
+
+      try {
+        const response = await fetch(
+          `/api/admin/products/${productId}/inventory`,
+          { cache: "no-store" }
+        );
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.error || "Unable to load product batches.");
+        }
+
+        if (active) setBatches(result.batches ?? []);
+      } catch (err) {
+        if (active) {
+          setError(err instanceof Error ? err.message : "Unable to load product batches.");
+        }
+      } finally {
+        if (active) setLoadingBatches(false);
+      }
+    }
+
+    loadBatches();
+
+    return () => {
+      active = false;
+    };
+  }, [action, productId]);
+
   function openAction(type: ActionType) {
     setAction(type);
     setProductId(products[0]?.id ?? "");
     setQuantity("");
     setReason("");
+    setBatchNumber("");
+    setExpiryDate("");
+    setBatchId("");
+    setBatches([]);
     setError("");
     setSuccess("");
   }
@@ -55,6 +115,15 @@ export default function InventoryQuickActions({
     }
 
     const amount = Number(quantity);
+    const cleanBatchNumber = batchNumber.trim();
+
+    if (
+      action === "receive" &&
+      (!cleanBatchNumber || cleanBatchNumber.length > 100)
+    ) {
+      setError("Enter a batch number (maximum 100 characters).");
+      return;
+    }
 
     if (
       !Number.isInteger(amount) ||
@@ -82,8 +151,17 @@ export default function InventoryQuickActions({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(
             action === "receive"
-              ? { quantity: amount, reason }
-              : { quantityChange: amount, reason }
+              ? {
+                  quantity: amount,
+                  batchNumber: cleanBatchNumber,
+                  expiryDate: expiryDate || null,
+                  reason,
+                }
+              : {
+                  quantityChange: amount,
+                  batchId: amount < 0 ? batchId || null : null,
+                  reason,
+                }
           ),
         }
       );
@@ -106,6 +184,9 @@ export default function InventoryQuickActions({
 
       setQuantity("");
       setReason("");
+      setBatchNumber("");
+      setExpiryDate("");
+      setBatchId("");
       router.refresh();
     } catch (err) {
       setError(
@@ -233,6 +314,44 @@ export default function InventoryQuickActions({
                 )}
               </div>
 
+              {action === "receive" && (
+                <>
+                  <div>
+                    <label htmlFor="inventory-batch-number" className="mb-2 block text-sm font-medium">
+                      Batch Number
+                    </label>
+                    <input
+                      id="inventory-batch-number"
+                      type="text"
+                      maxLength={100}
+                      value={batchNumber}
+                      onChange={(event) => setBatchNumber(event.target.value)}
+                      required
+                      disabled={loading || success !== ""}
+                      placeholder="Enter supplier batch number"
+                      className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-[#25BDB8]"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="inventory-expiry-date" className="mb-2 block text-sm font-medium">
+                      Expiry Date (optional)
+                    </label>
+                    <input
+                      id="inventory-expiry-date"
+                      type="date"
+                      value={expiryDate}
+                      onChange={(event) => setExpiryDate(event.target.value)}
+                      disabled={loading || success !== ""}
+                      className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-[#25BDB8]"
+                    />
+                    <p className="mt-2 text-xs text-gray-400">
+                      Leave blank if the expiry date is unknown.
+                    </p>
+                  </div>
+                </>
+              )}
+
               <div>
                 <label
                   htmlFor="inventory-quantity"
@@ -265,6 +384,36 @@ export default function InventoryQuickActions({
                   </p>
                 )}
               </div>
+
+              {action === "adjust" && (
+                <div>
+                  <label htmlFor="inventory-adjustment-batch" className="mb-2 block text-sm font-medium">
+                    Batch for Removal (optional)
+                  </label>
+                  <select
+                    id="inventory-adjustment-batch"
+                    value={batchId}
+                    onChange={(event) => setBatchId(event.target.value)}
+                    disabled={loading || loadingBatches || success !== "" || Number(quantity) > 0}
+                    className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-[#25BDB8] disabled:bg-gray-50 disabled:text-gray-400"
+                  >
+                    <option value="">
+                      {loadingBatches ? "Loading batches..." : "Automatic (earliest expiry first)"}
+                    </option>
+                    {batches.filter((batch) => batch.quantity_remaining > 0).map((batch) => (
+                      <option key={batch.id} value={batch.id}>
+                        {batch.batch_number}
+                        {batch.is_legacy ? " (Legacy — unknown expiry)" : ""}
+                        {batch.expiry_date ? ` — Expires ${batch.expiry_date}` : " — Unknown expiry"}
+                        {` — ${batch.quantity_remaining} units`}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="mt-2 text-xs text-gray-400">
+                    For stock removal, choose a batch or leave automatic selected to remove across batches in expiry order. Positive adjustments create a separate unknown-expiry adjustment batch.
+                  </p>
+                </div>
+              )}
 
               <div>
                 <label

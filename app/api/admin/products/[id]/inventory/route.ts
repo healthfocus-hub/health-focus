@@ -66,7 +66,7 @@ export async function GET(
     const { data, error } = await auth.supabase
       .from("inventory_movements")
       .select(
-        "id, movement_type, quantity_change, reason, reference_type, reference_id, stock_before, stock_after, created_by, created_at"
+        "id, movement_type, quantity_change, product_batch_id, reason, reference_type, reference_id, stock_before, stock_after, created_by, created_at"
       )
       .eq("product_id", id)
       .order("created_at", { ascending: false })
@@ -80,7 +80,25 @@ export async function GET(
       );
     }
 
-    return NextResponse.json({ movements: data ?? [] });
+    const { data: batches, error: batchesError } = await supabaseAdmin
+      .from("product_batches")
+      .select("id, batch_number, expiry_date, quantity_remaining, is_legacy, received_date")
+      .eq("product_id", id)
+      .order("expiry_date", { ascending: true, nullsFirst: false })
+      .order("received_date", { ascending: true });
+
+    if (batchesError) {
+      console.error("Inventory batches error:", batchesError);
+      return NextResponse.json(
+        { error: "Unable to load product batches." },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json({
+      movements: data ?? [],
+      batches: batches ?? [],
+    });
   } catch (error) {
     console.error("Inventory history request failed:", error);
     return NextResponse.json(
@@ -114,6 +132,31 @@ export async function POST(
     const quantity = Number(body.quantity);
     const reason =
       typeof body.reason === "string" ? body.reason.trim() : "";
+    const batchNumber =
+      typeof body.batchNumber === "string" ? body.batchNumber.trim() : "";
+    const expiryDate =
+      typeof body.expiryDate === "string" && body.expiryDate.trim()
+        ? body.expiryDate.trim()
+        : null;
+
+    if (!batchNumber || batchNumber.length > 100) {
+      return NextResponse.json(
+        { error: "Enter a valid batch number (maximum 100 characters)." },
+        { status: 400 }
+      );
+    }
+
+    if (
+      expiryDate &&
+      (!/^\d{4}-\d{2}-\d{2}$/.test(expiryDate) ||
+        !Number.isFinite(Date.parse(`${expiryDate}T00:00:00Z`)) ||
+        new Date(`${expiryDate}T00:00:00Z`).toISOString().slice(0, 10) !== expiryDate)
+    ) {
+      return NextResponse.json(
+        { error: "Enter a valid expiry date." },
+        { status: 400 }
+      );
+    }
 
     if (
       !Number.isInteger(quantity) ||
@@ -134,10 +177,12 @@ export async function POST(
     }
 
     const { data, error } = await supabaseAdmin.rpc(
-      "receive_product_stock",
+      "receive_product_batch",
       {
         p_product_id: id,
+        p_batch_number: batchNumber,
         p_quantity: quantity,
+        p_expiry_date: expiryDate,
         p_reason: reason || "Stock received",
         p_admin_id: auth.user.id,
       }
@@ -155,10 +200,34 @@ export async function POST(
         );
       }
 
-      if (error.message.includes("INVALID_RESTOCK_QUANTITY")) {
+      if (
+        error.message.includes("INVALID_RESTOCK_QUANTITY") ||
+        error.message.includes("INVALID_BATCH_NUMBER")
+      ) {
         return NextResponse.json(
-          { error: "The stock quantity is invalid." },
+          { error: "The quantity or batch number is invalid." },
           { status: 400 }
+        );
+      }
+
+      if (error.message.includes("BATCH_ALREADY_EXPIRED")) {
+        return NextResponse.json(
+          { error: "Stock from an already-expired batch cannot be received." },
+          { status: 400 }
+        );
+      }
+
+      if (error.message.includes("BATCH_EXPIRY_MISMATCH")) {
+        return NextResponse.json(
+          { error: "This batch number already exists with a different expiry date." },
+          { status: 409 }
+        );
+      }
+
+      if (error.message.includes("BATCH_STOCK_OUT_OF_SYNC")) {
+        return NextResponse.json(
+          { error: "Batch quantities do not match product stock. Please review inventory before receiving stock." },
+          { status: 409 }
         );
       }
 
@@ -206,6 +275,17 @@ export async function PATCH(
     const quantityChange = Number(body.quantityChange);
     const reason =
       typeof body.reason === "string" ? body.reason.trim() : "";
+    const batchId =
+      typeof body.batchId === "string" && body.batchId.trim()
+        ? body.batchId.trim()
+        : null;
+
+    if (batchId && !isValidUUID(batchId)) {
+      return NextResponse.json(
+        { error: "Invalid batch selection." },
+        { status: 400 }
+      );
+    }
 
     if (
       !Number.isInteger(quantityChange) ||
@@ -228,12 +308,13 @@ export async function PATCH(
     }
 
     const { data, error } = await supabaseAdmin.rpc(
-      "adjust_product_stock",
+      "adjust_product_batch_stock",
       {
         p_product_id: id,
         p_quantity_change: quantityChange,
         p_reason: reason || "Manual stock adjustment",
         p_admin_id: auth.user.id,
+        p_product_batch_id: batchId,
       }
     );
 
@@ -260,6 +341,34 @@ export async function PATCH(
         return NextResponse.json(
           { error: "The adjustment quantity is invalid." },
           { status: 400 }
+        );
+      }
+
+      if (error.message.includes("BATCH_NOT_FOUND")) {
+        return NextResponse.json(
+          { error: "The selected batch could not be found." },
+          { status: 404 }
+        );
+      }
+
+      if (error.message.includes("INSUFFICIENT_BATCH_STOCK")) {
+        return NextResponse.json(
+          { error: "The selected batch does not contain enough stock." },
+          { status: 400 }
+        );
+      }
+
+      if (error.message.includes("BATCH_ALREADY_EXPIRED")) {
+        return NextResponse.json(
+          { error: "You cannot add stock to an expired batch." },
+          { status: 400 }
+        );
+      }
+
+      if (error.message.includes("BATCH_STOCK_OUT_OF_SYNC")) {
+        return NextResponse.json(
+          { error: "Batch quantities do not match product stock. Please review inventory before adjusting stock." },
+          { status: 409 }
         );
       }
 

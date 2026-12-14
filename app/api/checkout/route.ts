@@ -750,7 +750,12 @@ export async function POST(request: Request) {
         itemsError.message
       );
 
-      await cleanupCheckoutRecords(order.id, false);
+      if (!(await cleanupCheckoutRecords(order.id, false))) {
+        console.error(
+          "[CHECKOUT CLEANUP] Manual cleanup may be required for order:",
+          order.id
+        );
+      }
 
       return NextResponse.json(
         { error: "Unable to save order items." },
@@ -781,7 +786,12 @@ export async function POST(request: Request) {
         paymentError.message
       );
 
-      await cleanupCheckoutRecords(order.id, false);
+      if (!(await cleanupCheckoutRecords(order.id, false))) {
+        console.error(
+          "[CHECKOUT CLEANUP] Manual cleanup may be required for order:",
+          order.id
+        );
+      }
 
       return NextResponse.json(
         { error: "Unable to record payment details. Please try again." },
@@ -805,7 +815,12 @@ export async function POST(request: Request) {
         inventoryError.message
       );
 
-      await cleanupCheckoutRecords(order.id, true);
+      if (!(await cleanupCheckoutRecords(order.id, true))) {
+        console.error(
+          "[CHECKOUT CLEANUP] Manual cleanup may be required for order:",
+          order.id
+        );
+      }
 
       if (inventoryError.message.includes("INSUFFICIENT_STOCK")) {
         return NextResponse.json(

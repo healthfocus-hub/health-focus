@@ -38,7 +38,6 @@ export async function PATCH(
       is_new,
       status,
       track_inventory,
-      stock_quantity,
       low_stock_threshold,
       seo_title,
       seo_description,
@@ -77,8 +76,6 @@ export async function PATCH(
 
     if (
       typeof track_inventory !== "boolean" ||
-      !Number.isInteger(Number(stock_quantity)) ||
-      Number(stock_quantity) < 0 ||
       !Number.isInteger(Number(low_stock_threshold)) ||
       Number(low_stock_threshold) < 0
     ) {
@@ -185,7 +182,6 @@ export async function PATCH(
         is_new: Boolean(is_new),
         status,
         track_inventory,
-        stock_quantity: Number(stock_quantity),
         low_stock_threshold: Number(low_stock_threshold),
         seo_title: cleanSeoValue(seo_title),
         seo_description: cleanSeoValue(seo_description),
