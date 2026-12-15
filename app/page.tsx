@@ -6,6 +6,7 @@ import HeroSlider from "@/app/components/hero-slider";
 import ProductSearch from "@/app/components/product-search";
 import CategoryMenu, { CategorySidebar } from "@/app/components/category-menu";
 import AddToCartButton from "@/app/components/add-to-cart-button";
+import WishlistButton from "@/app/components/wishlist-button";
 import StorefrontCartButton from "@/app/components/storefront-cart-button";
 import VerticalVideoFeed from "@/app/components/vertical-video-feed";
 
@@ -79,7 +80,18 @@ function isSafeSocialUrl(value: string | null | undefined): value is string {
 
 function ProductCard({ product }: { product: Product }) {
   return (
-    <article className="w-full min-w-0 overflow-hidden rounded-xl border border-[#CDEFE5] bg-white sm:rounded-2xl">
+    <article className="relative w-full min-w-0 overflow-hidden rounded-xl border border-[#CDEFE5] bg-white sm:rounded-2xl">
+      <WishlistButton
+        product={{
+          id: product.id,
+          name: product.name,
+          slug: product.slug,
+          price: product.price,
+          currency: product.currency,
+          image_path: product.image_path,
+        }}
+        className="absolute right-2 top-2 z-10"
+      />
       <Link href={`/products/${product.slug}`} className="block">
         <div className="flex h-[125px] items-center justify-center bg-[#F8F8F5] p-3 sm:h-44 sm:p-4">
           {product.image_path ? (
@@ -291,7 +303,9 @@ async function HomeContent() {
           <p className="text-[10px] text-gray-500">Your health. Our focus.</p>
         </Link>
       </div>
-      <StorefrontCartButton />
+      <div className="flex shrink-0 items-center gap-1">
+        <StorefrontCartButton />
+      </div>
     </div>
 
     <nav aria-label="Store navigation" className="grid grid-cols-3 gap-2 border-t border-gray-100 px-3 py-2">

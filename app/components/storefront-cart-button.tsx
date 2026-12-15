@@ -2,11 +2,39 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { getWishlist, refreshWishlistFromCloud } from "@/lib/wishlist";
 
 export default function StorefrontCartButton() {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [cartCount, setCartCount] = useState(0);
+  const [wishlistCount, setWishlistCount] = useState(0);
+  const [wishlistReady, setWishlistReady] = useState(false);
+
+  useEffect(() => {
+    function updateWishlistCount() {
+      setWishlistCount(getWishlist().length);
+    }
+
+    updateWishlistCount();
+    window.addEventListener("wishlist-updated", updateWishlistCount);
+    window.addEventListener("storage", updateWishlistCount);
+
+    void refreshWishlistFromCloud()
+      .catch((error) => {
+        console.error("Could not refresh shared Wishlist:", error);
+      })
+      .finally(() => {
+        updateWishlistCount();
+        setWishlistReady(true);
+      });
+
+    return () => {
+      window.removeEventListener("wishlist-updated", updateWishlistCount);
+      window.removeEventListener("storage", updateWishlistCount);
+    };
+  }, []);
 
   useEffect(() => {
     function updateCartCount() {
@@ -42,6 +70,31 @@ export default function StorefrontCartButton() {
   }
 
   return (
+    <>
+    <Link
+      href="/wishlist"
+      aria-label={`Wishlist, ${wishlistCount} saved items`}
+      title="Wishlist"
+      className="storefront-interactive relative inline-flex items-center justify-center rounded-full p-1 transition-transform hover:scale-110"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        className="h-5 w-5 sm:h-6 sm:w-6"
+        fill={wishlistReady && wishlistCount > 0 ? "#E53935" : "#FFFFFF"}
+        stroke="#E53935"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
+      </svg>
+      {wishlistReady && wishlistCount > 0 && (
+        <span className="absolute -right-1 -top-3 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#25BDB8] px-1 text-[10px] font-bold leading-none text-[#111111]">
+          {wishlistCount}
+        </span>
+      )}
+    </Link>
     <button
       type="button"
       onClick={openCart}
@@ -83,5 +136,6 @@ export default function StorefrontCartButton() {
         </>
       )}
     </button>
+    </>
   );
 }

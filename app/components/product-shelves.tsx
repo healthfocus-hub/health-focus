@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import AddToCartButton from "@/app/components/add-to-cart-button";
+import WishlistButton from "@/app/components/wishlist-button";
 
 type Product = {
   id: string;
@@ -86,7 +87,7 @@ export default function ProductShelves({
               {categoryProducts.map((product) => (
                 <article
                   key={product.id}
-                  className={`group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#25BDB8]/20 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[#25BDB8]/60 hover:shadow-md focus-within:border-[#25BDB8] focus-within:ring-2 focus-within:ring-[#25BDB8]/30 motion-reduce:transition-none ${
+                  className={`group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#25BDB8]/20 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[#25BDB8]/60 hover:shadow-md focus-within:border-[#25BDB8] focus-within:ring-2 focus-within:ring-[#25BDB8]/30 motion-reduce:transition-none ${
                     isHorizontal
                       ? "w-[170px] shrink-0 snap-start sm:w-[210px] lg:w-[230px]"
                       : hasSingleProduct
@@ -94,6 +95,17 @@ export default function ProductShelves({
                         : "w-full"
                   }`}
                 >
+                  <WishlistButton
+                    product={{
+                      id: product.id,
+                      name: product.name,
+                      slug: product.slug,
+                      price: product.price,
+                      currency: product.currency,
+                      image_path: product.image_path,
+                    }}
+                    className="absolute right-2 top-2 z-10"
+                  />
                   <Link
                     href={`/products/${product.slug}`}
                     aria-label={`View ${product.name} product details`}
