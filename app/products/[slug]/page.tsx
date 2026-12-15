@@ -8,6 +8,7 @@ import ProductImageViewer from "@/app/components/product-image-viewer";
 import ProductShelves from "@/app/components/product-shelves";
 import SocialLinks from "@/app/components/social-links";
 import ProductReviews from "@/app/components/product-reviews";
+import ProductViewTracker from "@/app/components/product-view-tracker";
 
 export const instant = false;
 
@@ -379,6 +380,8 @@ async function ProductContent({ slug }: { slug: string }) {
             )}
           </section>
         )}
+
+        <ProductViewTracker productId={product.id} slug={product.slug} />
 
         <ProductReviews
           productId={product.id}

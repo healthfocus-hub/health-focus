@@ -7,6 +7,8 @@ type Context = {
   params: Promise<{ id: string }>;
 };
 
+const MAX_BODY_BYTES = 16 * 1024;
+
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -143,55 +145,6 @@ async function authorizeAdmin() {
   };
 }
 
-async function checkCustomerCommentLimit(visitorId: string) {
-  const since = new Date(Date.now() - 30_000).toISOString();
-  const dayAgo = new Date(Date.now() - 86_400_000).toISOString();
-
-  const [recent, daily] = await Promise.all([
-    supabaseAdmin
-      .from("video_comments")
-      .select("id", { count: "exact", head: true })
-      .eq("visitor_id", visitorId)
-      .gte("created_at", since),
-
-    supabaseAdmin
-      .from("video_comments")
-      .select("id", { count: "exact", head: true })
-      .eq("visitor_id", visitorId)
-      .gte("created_at", dayAgo),
-  ]);
-
-  if (recent.error || daily.error) {
-    logError("Checking comment limits failed", {
-      recent: recent.error,
-      daily: daily.error,
-    });
-
-    return {
-      allowed: false,
-      error: "Unable to verify comment limits.",
-      status: 500,
-    };
-  }
-
-  if ((recent.count ?? 0) >= 1) {
-    return {
-      allowed: false,
-      error: "Please wait 30 seconds before commenting again.",
-      status: 429,
-    };
-  }
-
-  if ((daily.count ?? 0) >= 20) {
-    return {
-      allowed: false,
-      error: "You have reached the daily comment limit.",
-      status: 429,
-    };
-  }
-
-  return { allowed: true, error: null, status: 200 };
-}
 
 export async function GET(request: Request, context: Context) {
   try {
@@ -380,7 +333,56 @@ export async function POST(request: Request, context: Context) {
       return response({ error: "Video not found." }, 404);
     }
 
-    const body = await request.json();
+    const contentLength = Number(request.headers.get("content-length") ?? 0);
+
+    if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
+      return response({ error: "Request body is too large." }, 413);
+    }
+
+    const reader = request.body?.getReader();
+
+    if (!reader) {
+      return response({ error: "Request body is required." }, 400);
+    }
+
+    const chunks: Uint8Array[] = [];
+    let totalBytes = 0;
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      totalBytes += value.byteLength;
+
+      if (totalBytes > MAX_BODY_BYTES) {
+        await reader.cancel();
+        return response({ error: "Request body is too large." }, 413);
+      }
+
+      chunks.push(value);
+    }
+
+    const bodyBytes = new Uint8Array(totalBytes);
+    let offset = 0;
+
+    for (const chunk of chunks) {
+      bodyBytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+
+    let body: Record<string, unknown>;
+
+    try {
+      const parsed: unknown = JSON.parse(new TextDecoder().decode(bodyBytes));
+
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        return response({ error: "Invalid request body." }, 400);
+      }
+
+      body = parsed as Record<string, unknown>;
+    } catch {
+      return response({ error: "Invalid JSON request body." }, 400);
+    }
     const action = body?.action;
     const visitorId = String(body?.visitor_id ?? "").toLowerCase();
 
@@ -623,12 +625,6 @@ export async function POST(request: Request, context: Context) {
             400
           );
         }
-      }
-
-      const limit = await checkCustomerCommentLimit(visitorId);
-
-      if (!limit.allowed) {
-        return response({ error: limit.error }, limit.status);
       }
 
       const { data, error } = await supabaseAdmin

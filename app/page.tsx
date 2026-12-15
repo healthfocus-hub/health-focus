@@ -276,6 +276,90 @@ async function HomeContent() {
   const allProducts = (products ?? []) as Product[];
   const visibleCategories = categories ?? [];
 
+  // Public rankings use published products and actual database records.
+  const [{ data: salesOrders }, { data: approvedReviewRows }] =
+    await Promise.all([
+      supabaseAdmin
+        .from("orders")
+        .select("id")
+        .in("order_status", [
+          "confirmed",
+          "preparing",
+          "out_for_delivery",
+          "ready_for_pickup",
+          "completed",
+        ]),
+      supabaseAdmin
+        .from("product_reviews")
+        .select("product_id, rating")
+        .eq("status", "approved"),
+    ]);
+
+  const salesOrderIds = (salesOrders ?? []).map((order) => order.id);
+
+  let salesItems: {
+    product_id: string | null;
+    quantity: number;
+  }[] = [];
+
+  if (salesOrderIds.length > 0) {
+    const { data: salesItemRows } = await supabaseAdmin
+      .from("order_items")
+      .select("product_id, quantity")
+      .in("order_id", salesOrderIds);
+
+    salesItems = (salesItemRows ?? []) as typeof salesItems;
+  }
+
+  const salesByProduct = new Map<string, number>();
+
+  for (const item of salesItems) {
+    if (!item.product_id) continue;
+    salesByProduct.set(
+      item.product_id,
+      (salesByProduct.get(item.product_id) ?? 0) +
+        Number(item.quantity || 0)
+    );
+  }
+
+  const bestSellingProducts = allProducts
+    .filter((product) => (salesByProduct.get(product.id) ?? 0) >= 3)
+    .sort(
+      (a, b) =>
+        (salesByProduct.get(b.id) ?? 0) -
+        (salesByProduct.get(a.id) ?? 0)
+    )
+    .slice(0, 6);
+
+  const reviewsByProduct = new Map<
+    string,
+    { total: number; count: number }
+  >();
+
+  for (const review of approvedReviewRows ?? []) {
+    if (!review.product_id) continue;
+    const current = reviewsByProduct.get(review.product_id) ?? {
+      total: 0,
+      count: 0,
+    };
+    current.total += Number(review.rating || 0);
+    current.count += 1;
+    reviewsByProduct.set(review.product_id, current);
+  }
+
+  const topRatedProducts = allProducts
+    .filter((product) => (reviewsByProduct.get(product.id)?.count ?? 0) >= 3)
+    .sort((a, b) => {
+      const aStats = reviewsByProduct.get(a.id)!;
+      const bStats = reviewsByProduct.get(b.id)!;
+      return (
+        bStats.total / bStats.count -
+          aStats.total / aStats.count ||
+        bStats.count - aStats.count
+      );
+    })
+    .slice(0, 6);
+
   const featuredProducts = allProducts.filter(
     (product) => product.is_featured
   );
@@ -380,6 +464,18 @@ async function HomeContent() {
             </p>
           ) : (
             <>
+              <HighlightSection
+                title="Best Sellers"
+                description="Popular products chosen by actual customer purchases."
+                products={bestSellingProducts}
+              />
+
+              <HighlightSection
+                title="Top Rated"
+                description="Highly rated products based on approved customer reviews."
+                products={topRatedProducts}
+              />
+
               {showFeaturedProducts && (
                 <HighlightSection
                   title="Featured Products"
@@ -399,7 +495,9 @@ async function HomeContent() {
               {!showVideoFeed &&
                 !showHeroSlider &&
                 !showFeaturedProducts &&
-                !showNewArrivals && (
+                !showNewArrivals &&
+                bestSellingProducts.length === 0 &&
+                topRatedProducts.length === 0 && (
                   <section className="px-3 py-10 sm:px-6">
                     <div className="rounded-2xl border border-gray-100 bg-white p-6 text-center sm:p-10">
                       <h2 className="text-lg font-bold">
