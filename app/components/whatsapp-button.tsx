@@ -1,6 +1,7 @@
 "use client";
 
-export default function WhatsAppButton() {
+export default function WhatsAppButton({ enabled }: { enabled: boolean }) {
+  if (!enabled) return null;
   const phone = "211924199916";
     const message = encodeURIComponent(
         "Hello Health Focus! I would like to make an inquiry about your products."
@@ -12,7 +13,7 @@ export default function WhatsAppButton() {
                             target="_blank"
                                   rel="noopener noreferrer"
                                         aria-label="Chat with Health Focus on WhatsApp"
-                                              className="whatsapp-floating-button fixed bottom-6 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition hover:scale-110"
+                                              className="whatsapp-floating-button fixed bottom-20 right-5 z-40 sm:bottom-6 sm:z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition hover:scale-110"
                                                   >
                                                         <svg
                                                                 viewBox="0 0 32 32"

@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
-import WhatsAppButton from "@/app/components/whatsapp-button";
 import StoreAnalyticsTracker from "@/app/components/store-analytics-tracker";
+import MobileBottomNav from "@/app/components/mobile-bottom-nav";
+import StorefrontSupportControls from "@/app/components/storefront-support-controls";
+
 import "./globals.css";
 
 const geistSans = Geist({
@@ -145,7 +147,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <StoreAnalyticsTracker />
         </Suspense>
         {children}
-        <WhatsAppButton />
+        <Suspense fallback={null}>
+          <StorefrontSupportControls />
+        </Suspense>
       </body>
     </html>
   );
