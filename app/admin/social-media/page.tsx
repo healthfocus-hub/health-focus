@@ -60,6 +60,8 @@ function createEmptySettings(): Settings {
       platform.key === "whatsapp";
   }
 
+  settings.support_chat_enabled = true;
+
   return settings;
 }
 
@@ -90,6 +92,9 @@ export default function SocialMediaSettingsPage() {
           next[enabledKey] =
             result.settings[enabledKey] ?? false;
         }
+
+        next.support_chat_enabled =
+          result.settings.support_chat_enabled ?? true;
 
         setSettings(next);
       } catch (err) {
@@ -188,21 +193,23 @@ export default function SocialMediaSettingsPage() {
           {[
             {
               label: "Total Platforms",
-              value: PLATFORMS.length,
+              value: PLATFORMS.length + 1,
               accent: "border-l-[#25BDB8]",
             },
             {
               label: "Enabled",
-              value: PLATFORMS.filter(
-                (platform) => settings[`${platform.key}_enabled`] === true
-              ).length,
+              value:
+                PLATFORMS.filter(
+                  (platform) => settings[`${platform.key}_enabled`] === true
+                ).length + (settings.support_chat_enabled === true ? 1 : 0),
               accent: "border-l-[#25F4EE]",
             },
             {
               label: "Disabled",
-              value: PLATFORMS.filter(
-                (platform) => settings[`${platform.key}_enabled`] !== true
-              ).length,
+              value:
+                PLATFORMS.filter(
+                  (platform) => settings[`${platform.key}_enabled`] !== true
+                ).length + (settings.support_chat_enabled === true ? 0 : 1),
               accent: "border-l-[#25BDB8]",
             },
             {
@@ -289,6 +296,31 @@ export default function SocialMediaSettingsPage() {
               </article>
             );
           })}
+
+          <article className="rounded-2xl border border-[#BFEDEA] bg-white p-5 shadow-sm transition sm:p-6">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="text-lg font-semibold">Support Chat</h2>
+                <p className="mt-1 text-sm text-gray-500">
+                  Show or hide the floating Support Chat launcher and mobile Support button.
+                </p>
+              </div>
+
+              <label className="flex cursor-pointer items-center gap-3">
+                <span className="text-sm font-medium text-gray-600">
+                  {settings.support_chat_enabled === true ? "Enabled" : "Disabled"}
+                </span>
+                <input
+                  type="checkbox"
+                  checked={settings.support_chat_enabled === true}
+                  onChange={(event) =>
+                    updateSetting("support_chat_enabled", event.target.checked)
+                  }
+                  className="h-5 w-5 accent-[#25BDB8]"
+                />
+              </label>
+            </div>
+          </article>
         </section>
 
         {message && (
@@ -305,7 +337,7 @@ export default function SocialMediaSettingsPage() {
 
         <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs leading-5 text-gray-400">
-            Only enabled platforms with valid links will appear in your footer.
+            Enabled social platforms with valid links appear in your footer. Support Chat is controlled separately.
           </p>
 
           <button

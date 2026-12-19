@@ -42,7 +42,7 @@ export default function ProductSearch({
   return (
     <div className="relative z-30 w-full">
       <div
-        className={`flex w-full items-center gap-2 rounded-full transition-all duration-200 sm:rounded-2xl ${isSolid ? "h-9 px-3 sm:gap-2 sm:px-3 sm:py-2" : isHome ? "h-9 px-3 sm:h-auto sm:gap-3 sm:px-4 sm:py-3" : "h-10 px-4 sm:gap-3 sm:px-4 sm:py-3"} ${
+        className={`flex w-full items-center gap-2 rounded-full transition-all duration-200 sm:rounded-2xl ${isSolid ? "h-9 px-3 sm:gap-2 sm:px-3 sm:py-2" : isHome ? "h-8 px-3 sm:h-auto sm:gap-3 sm:px-4 sm:py-3" : "h-10 px-4 sm:gap-3 sm:px-4 sm:py-3"} ${
           isSolid
             ? "border border-[#25BDB8] bg-white shadow-sm focus-within:border-[#25BDB8] focus-within:ring-2 focus-within:ring-[#25BDB8]/15"
             : isHome

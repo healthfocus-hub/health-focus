@@ -5,7 +5,13 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { getWishlist, refreshWishlistFromCloud } from "@/lib/wishlist";
 
-export default function StorefrontCartButton() {
+type StorefrontCartButtonProps = {
+  variant?: "default" | "mobile-wishlist" | "mobile-cart";
+};
+
+export default function StorefrontCartButton({
+  variant = "default",
+}: StorefrontCartButtonProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [cartCount, setCartCount] = useState(0);
@@ -67,6 +73,65 @@ export default function StorefrontCartButton() {
   function openCart() {
     if (isPending) return;
     startTransition(() => router.push("/cart"));
+  }
+
+  if (variant === "mobile-wishlist") {
+    return (
+      <Link
+        href="/wishlist"
+        aria-label={`Wishlist, ${wishlistCount} saved items`}
+        className="storefront-interactive relative flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg text-[10px] font-semibold text-gray-500"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          className="h-5 w-5"
+          fill={wishlistReady && wishlistCount > 0 ? "#25BDB8" : "none"}
+          stroke="#25BDB8"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
+        </svg>
+        {wishlistReady && wishlistCount > 0 && (
+          <span className="absolute right-1/4 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#111111] px-1 text-[9px] font-bold text-white">
+            {wishlistCount > 99 ? "99+" : wishlistCount}
+          </span>
+        )}
+        <span>Wishlist</span>
+      </Link>
+    );
+  }
+
+  if (variant === "mobile-cart") {
+    return (
+      <Link
+        href="/cart"
+        aria-label={`Shopping cart, ${cartCount} items`}
+        className="storefront-interactive relative flex h-9 w-9 shrink-0 items-center justify-center text-[#111111] transition-colors hover:text-[#25BDB8]"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          className="h-6 w-6"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M3 3h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 7H6" />
+          <circle cx="10" cy="20" r="1" />
+          <circle cx="18" cy="20" r="1" />
+        </svg>
+        {cartCount > 0 && (
+          <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#25BDB8] px-1 text-[9px] font-bold text-white">
+            {cartCount > 99 ? "99+" : cartCount}
+          </span>
+        )}
+      </Link>
+    );
   }
 
   return (

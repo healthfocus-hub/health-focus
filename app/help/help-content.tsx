@@ -1,7 +1,9 @@
 "use client";
+import Image from "next/image";
 
 import Link from "next/link";
 import StorefrontCartButton from "@/app/components/storefront-cart-button";
+import ProductSearch from "@/app/components/product-search";
 import { useEffect, useState } from "react";
 
 type PaymentOptions = {
@@ -40,7 +42,16 @@ function Section({
   );
 }
 
-export default function HelpPage() {
+type Product = {
+  id: string;
+  name: string;
+  slug: string;
+  price: number;
+  currency: string;
+  image_path: string | null;
+};
+
+export default function HelpPage({ products }: { products: Product[] }) {
   const [payments, setPayments] = useState<PaymentOptions | null>(null);
   const [paymentError, setPaymentError] = useState("");
 
@@ -77,31 +88,39 @@ export default function HelpPage() {
     <main className="min-h-screen bg-[#F7F4EC] text-[#111111]">
       <header className="border-b border-gray-100 bg-white">
   <div className="mx-auto max-w-5xl px-4 sm:px-6">
-    <div className="flex items-center justify-between gap-2 py-3 sm:hidden">
+    <div className="flex items-center gap-3 py-3 sm:hidden">
       <Link href="/" aria-label="Health Focus home" className="shrink-0">
-        <span className="block text-xl font-black">
+        <span className="block text-lg font-black">
           Health <span className="text-[#25BDB8]">Focus</span>
-        </span>
-        <span className="block text-[10px] text-gray-500">
-          Your health. Our focus.
         </span>
       </Link>
 
-      <nav aria-label="Store navigation" className="flex items-center gap-1">
-        <Link
-          href="/shop"
-          className="storefront-interactive whitespace-nowrap rounded-full px-1 py-2 text-[11px] font-semibold text-gray-700 hover:text-[#25BDB8]"
+      <div className="min-w-0 flex-1">
+        <ProductSearch products={products} variant="shop" />
+      </div>
+
+      <Link
+        href="/help"
+        aria-label="Help Centre"
+        className="storefront-interactive flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#25BDB8] hover:bg-[#E9FAF8]"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="21"
+          height="21"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
         >
-          Shop
-        </Link>
-        <Link
-          href="/track-order"
-          className="storefront-interactive whitespace-nowrap rounded-full px-2 py-2 text-[11px] font-semibold text-gray-700 hover:text-[#25BDB8]"
-        >
-          Track Order
-        </Link>
-        <StorefrontCartButton />
-      </nav>
+          <circle cx="12" cy="12" r="10" />
+          <path d="M9.09 9a3 3 0 0 1 5.82 1c0 2-3 3-3 3" />
+          <path d="M12 17h.01" />
+        </svg>
+      </Link>
     </div>
 
     <div className="hidden items-center justify-between py-4 sm:flex">

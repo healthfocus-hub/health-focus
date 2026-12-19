@@ -134,6 +134,14 @@ export async function PUT(request: Request) {
       settings[enabledField] = body[enabledField];
     }
 
+    if (typeof body.support_chat_enabled !== "boolean") {
+      return NextResponse.json(
+        { error: "Invalid support_chat_enabled setting." },
+        { status: 400 }
+      );
+    }
+
+    settings.support_chat_enabled = body.support_chat_enabled;
     settings.updated_at = new Date().toISOString();
 
     const { data, error } = await supabaseAdmin

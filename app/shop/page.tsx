@@ -1,3 +1,4 @@
+import Image from "next/image";
 import StorefrontCartButton from "@/app/components/storefront-cart-button";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -122,7 +123,7 @@ export default async function ShopPage() {
         <div className="flex-1">
           {/* Header */}
           <header className="sticky top-0 z-40 border-b border-gray-100 bg-white/95 backdrop-blur">
-            <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-5 sm:py-4">
+            <div className="hidden mx-auto max-w-7xl items-center justify-between px-4 py-3 sm:flex sm:px-5 sm:py-4">
               <Link
                 href="/"
                 aria-label="Health Focus home"
@@ -166,6 +167,49 @@ export default async function ShopPage() {
                 <StorefrontCartButton />
               </div>
             </div>
+
+            <div className="flex w-full items-center gap-2 px-3 py-2 sm:hidden">
+              <Link
+                href="/"
+                aria-label="Health Focus home"
+                className="storefront-interactive block shrink-0 rounded-sm"
+              >
+                <Image
+                  src="/health-focus-logo.png"
+                  alt="Health Focus"
+                  width={96}
+                  height={96}
+                  priority
+                  className="h-10 w-10 object-contain"
+                />
+              </Link>
+
+              <div className="min-w-0 flex-1">
+                <ProductSearch products={publishedProducts} variant="shop" />
+              </div>
+
+              <Link
+                href="/help"
+                aria-label="Help Centre"
+                title="Help Centre"
+                className="storefront-interactive flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#111111] transition-colors hover:bg-[#F7F4EC] hover:text-[#25BDB8]"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-5 w-5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M9.6 9a2.5 2.5 0 1 1 4.2 1.8c-1.1 1-1.8 1.4-1.8 3" />
+                  <path d="M12 17h.01" />
+                </svg>
+              </Link>
+            </div>
           </header>
 
           {/* Shop Introduction */}
@@ -185,7 +229,7 @@ export default async function ShopPage() {
           </section>
 
           {/* Product Search */}
-          <section className="mx-auto max-w-7xl px-4 pt-5 sm:px-5 sm:pt-7">
+          <section className="mx-auto hidden max-w-7xl px-4 pt-5 sm:block sm:px-5 sm:pt-7">
             <ProductSearch
               products={publishedProducts}
               variant="shop"

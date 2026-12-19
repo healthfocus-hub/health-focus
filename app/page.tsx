@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Suspense } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
@@ -376,37 +377,47 @@ async function HomeContent() {
     showVideoFeed ? "hidden md:block" : "sticky top-0"
   } z-40 border-b border-gray-100 bg-white/95 backdrop-blur`}
 >
-  <div className="sm:hidden">
-    <div className="flex w-full items-center justify-between px-3 py-2.5">
-      <div className="flex min-w-0 items-center gap-2">
-        <CategoryMenu categories={visibleCategories} />
-        <Link href="/" aria-label="Health Focus home" className="storefront-interactive block rounded-sm">
-          <h1 className="text-xl font-black tracking-tight">
-            Health <span className="text-[#25BDB8]">Focus</span>
-          </h1>
-          <p className="text-[10px] text-gray-500">Your health. Our focus.</p>
-        </Link>
-      </div>
-      <div className="flex shrink-0 items-center gap-1">
-        <StorefrontCartButton />
-      </div>
+  <div className="flex w-full items-center gap-2 px-3 py-2 sm:hidden">
+    <Link
+      href="/"
+      aria-label="Health Focus home"
+      className="storefront-interactive block shrink-0 rounded-sm"
+    >
+      <Image
+        src="/health-focus-logo.png"
+        alt="Health Focus"
+        width={96}
+        height={96}
+        priority
+        className="h-10 w-10 object-contain"
+      />
+    </Link>
+    <div className="min-w-0 flex-1">
+      <ProductSearch products={allProducts} variant="home" />
     </div>
-
-    <nav aria-label="Store navigation" className="grid grid-cols-3 gap-2 border-t border-gray-100 px-3 py-2">
-      <Link href="/shop" className="storefront-interactive rounded-full bg-[#F7F4EC] py-2 text-center text-[11px] font-semibold text-gray-700">Shop</Link>
-      <Link href="/track-order" className="storefront-interactive rounded-full bg-[#F7F4EC] py-2 text-center text-[11px] font-semibold text-gray-700">Track Order</Link>
-      <Link href="/help" className="storefront-interactive rounded-full bg-[#F7F4EC] py-2 text-center text-[11px] font-semibold text-gray-700">Help</Link>
-    </nav>
+    <StorefrontCartButton variant="mobile-cart" />
   </div>
 
   <div className="hidden w-full items-center justify-between px-3 py-2.5 sm:flex sm:px-6 sm:py-4">
     <div className="flex items-center gap-2 sm:gap-3">
       <CategoryMenu categories={visibleCategories} />
       <Link href="/" aria-label="Health Focus home" className="storefront-interactive block rounded-sm">
-        <h1 className="text-xl font-black tracking-tight sm:text-2xl">
-          Health <span className="text-[#25BDB8]">Focus</span>
-        </h1>
-        <p className="text-[10px] text-gray-500 sm:text-xs">Your health. Our focus.</p>
+        <div className="flex items-center gap-2">
+          <Image
+            src="/health-focus-logo.png"
+            alt="Health Focus"
+            width={120}
+            height={120}
+            priority
+            className="h-12 w-12 object-contain"
+          />
+          <div>
+            <h1 className="text-xl font-black tracking-tight sm:text-2xl">
+              Health <span className="text-[#25BDB8]">Focus</span>
+            </h1>
+            <p className="text-[10px] text-gray-500 sm:text-xs">Your health. Our focus.</p>
+          </div>
+        </div>
       </Link>
     </div>
 
@@ -435,8 +446,8 @@ async function HomeContent() {
           {/* Normal search bar; mobile feed has its own overlay search */}
           <section
             id="product-search"
-            className={`w-full px-3 pt-3 sm:px-6 sm:pt-6 ${
-              showVideoFeed ? "hidden md:block" : ""
+            className={`hidden w-full px-3 pt-3 sm:block sm:px-6 sm:pt-6 ${
+              showVideoFeed ? "md:block" : ""
             }`}
           >
             <ProductSearch products={allProducts} variant="home" />

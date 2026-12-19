@@ -2,11 +2,18 @@ import Link from "next/link";
 import { Suspense } from "react";
 import HelpContent from "./help-content";
 import SocialLinks from "@/app/components/social-links";
+import { supabase } from "@/lib/supabase";
 
-export default function HelpPage() {
+export default async function HelpPage() {
+  const { data: products } = await supabase
+    .from("products")
+    .select("id, name, slug, price, currency, image_path")
+    .eq("status", "published")
+    .order("created_at", { ascending: false });
+
   return (
     <>
-      <HelpContent />
+      <HelpContent products={products ?? []} />
 
       <footer className="relative z-10 mt-auto border-t border-gray-200 bg-white">
         <div className="grid w-full grid-cols-1 items-center gap-2 px-3 py-2 sm:grid-cols-2 sm:px-6 sm:py-3">

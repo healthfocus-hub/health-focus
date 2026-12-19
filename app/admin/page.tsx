@@ -33,6 +33,12 @@ export default function AdminDashboard() {
           description: "Moderate customer ratings and feedback.",
           number: "04",
         },
+        {
+          href: "/admin/support-chat",
+          title: "Support Chat",
+          description: "Read and reply to anonymous customer messages.",
+          number: "12",
+        },
       ],
     },
     {
@@ -182,7 +188,7 @@ export default function AdminDashboard() {
             </div>
 
             <span className="rounded-full border border-[#25BDB8]/30 bg-white px-3 py-1.5 text-xs font-semibold text-[#159F9A]">
-              10 Sections
+              12 Sections
             </span>
           </div>
 
